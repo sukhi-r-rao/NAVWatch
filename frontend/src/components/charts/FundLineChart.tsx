@@ -26,7 +26,7 @@ export default function FundLineChart({ data, ticks, colour }: { data: Point[]; 
           content={({ active, payload }) => {
             const p = active && payload?.[0] ? (payload[0].payload as Point) : null;
             return p ? (
-              <div className="rounded-[3px] bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float">
+              <div className="rounded-lg bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float">
                 {p.date_display}, {p.nav_display}
                 {p.pct_display ? `, ${p.pct_display}` : ""}
               </div>

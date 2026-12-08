@@ -22,7 +22,7 @@ const SECTIONS = [
 ];
 
 function Formula({ html, tex }: { html?: string; tex?: string }) {
-  return <Tex src={tex ?? ""} html={html} className="my-4 rounded-[3px] bg-sheet px-4 py-3" />;
+  return <Tex src={tex ?? ""} html={html} className="my-4 rounded-lg bg-sheet px-4 py-3" />;
 }
 
 /** A worked example built only from the backend's calculation lines (no arithmetic here). */
@@ -44,7 +44,7 @@ function Worked({ title, example, maxLines, rows = 0 }: { title: string; example
           <table className="w-full border-collapse text-small">
             <caption className="pb-1 text-left text-caption text-ink-soft">{c.rows.title} (first {Math.min(rows, c.rows.rows.length)} of {c.rows.rows.length})</caption>
             <thead>
-              <tr className="border-b border-ink">
+              <tr className="border-b border-rule">
                 {c.rows.columns.map((h, k) => (
                   <th key={h} scope="col" className={`h-8 px-2 font-medium text-ink-soft ${k === 0 ? "text-left" : "text-right"}`}>
                     {h}
@@ -259,7 +259,7 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
         </Section>
 
         <Section id="wont" n={7} title="What NAVWatch won't do">
-          <ol className="flex flex-col border-t border-ink">
+          <ol className="flex flex-col border-t border-rule">
             {GUARDRAILS.map((g) => {
               const r = g.refusal ? refusal(g.refusal) : undefined;
               return (
@@ -269,7 +269,7 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
                     <p className="font-bold">{g.rule}</p>
                     <p className="text-small text-ink-soft">{g.how}</p>
                     {r && (
-                      <p className="mt-1 rounded-[3px] border border-dashed border-rule bg-paper px-3 py-2 text-small">
+                      <p className="mt-1 rounded-lg border border-dashed border-rule bg-paper px-3 py-2 text-small">
                         <span className="text-ink-soft">“{r.question}” → </span>
                         {r.blocks[0]?.sentence}
                       </p>

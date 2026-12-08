@@ -5,11 +5,11 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "text";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-[120ms] active:translate-y-px disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-all duration-200 active:translate-y-px disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
-  primary: "h-10 px-4 rounded-[3px] bg-ink text-sheet hover:bg-[color-mix(in_srgb,var(--ink)_88%,var(--stamp))]",
-  secondary: "h-10 px-4 rounded-[3px] border border-ink text-ink bg-transparent hover:bg-sheet",
-  text: "text-ink underline decoration-1 underline-offset-[3px] hover:decoration-2 rounded-[2px]",
+  primary: "h-10 px-4 rounded-[10px] bg-accent text-accent-ink hover:brightness-105 hover:shadow-[0_8px_26px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+  secondary: "h-10 px-4 rounded-[10px] border border-rule bg-sheet/60 text-ink hover:border-stamp hover:bg-surface",
+  text: "text-ink underline decoration-1 underline-offset-[3px] hover:decoration-2 rounded-md",
 };
 
 export function buttonClass(variant: Variant = "primary", extra = "") {

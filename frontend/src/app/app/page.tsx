@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { MoveDay, OverviewFund } from "@/lib/api-types";
 import { thresholdParam } from "@/lib/api";
 import { useOverview } from "@/lib/server";
@@ -38,7 +39,7 @@ export default function OverviewPage() {
       header: "Fund",
       render: (f) => (
         <span className="flex flex-col">
-          <Link href={`/app/fund/${f.identity.scheme_code}`} className="inline-flex items-center gap-2 self-start rounded-[2px] font-medium hover:underline">
+          <Link href={`/app/fund/${f.identity.scheme_code}`} className="inline-flex items-center gap-2 self-start rounded-md font-medium hover:underline">
             <FundDot colour={f.identity.colour} />
             {f.identity.short_name}
           </Link>
@@ -71,9 +72,13 @@ export default function OverviewPage() {
   ];
 
   return (
-    <div className="page-grid flex flex-col gap-8 pt-6 lg:pt-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-page-title">Your five funds</h1>
+    <div className="page-grid flex flex-col gap-6 pt-6 lg:pt-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-page-title">Your five funds</h1>
+          {data && <p className="max-w-[72ch] text-body text-ink-soft">{data.summary_sentence}</p>}
+          <SnapshotLabel source={source} />
+        </div>
         <ThresholdStepper value={threshold} onChange={setThreshold} />
       </div>
 
@@ -83,13 +88,33 @@ export default function OverviewPage() {
         <Skeleton rows={5} label="Loading the passbook" />
       ) : (
         <>
-          <div className="flex flex-col gap-2">
-            <p className="text-lead max-w-[64ch]">{data.summary_sentence}</p>
-            <SnapshotLabel source={source} />
-          </div>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {data.funds.map((f, i) => (
+              <li key={f.identity.scheme_code} className="rise min-w-0" style={{ "--d": `${i * 70}ms` } as CSSProperties}>
+                <Link href={`/app/fund/${f.identity.scheme_code}`} className="card card-hover flex h-full flex-col gap-3 p-4">
+                  <span className="flex items-center gap-2 text-small font-medium">
+                    <FundDot colour={f.identity.colour} />
+                    <span className="truncate">{f.identity.short_name}</span>
+                  </span>
+                  <span className="text-[22px] leading-7 font-semibold tabular-nums">{f.latest?.nav_display ?? "–"}</span>
+                  <span className="flex items-center gap-2 text-caption text-ink-soft">
+                    <Change f={f} n="1" /> 1 day
+                  </span>
+                  <span className="mt-auto [&_svg]:h-auto [&_svg]:w-full">
+                    <Sparkline points={f.sparkline} colour={f.identity.colour} width={200} height={52} label={`${f.identity.short_name}: ${f.sparkline_label}`} />
+                  </span>
+                  <span className="flex items-center justify-between border-t border-rule pt-2 text-caption text-ink-soft">
+                    30 days <Change f={f} n="30" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-          {/* Desktop: the passbook table */}
-          <div className="hidden border-t-2 border-ink bg-sheet md:block">
+          <section aria-labelledby="table-title" className="card hidden overflow-hidden md:block">
+            <h2 id="table-title" className="px-4 pt-4 pb-3 text-[17px] font-semibold">
+              Compare at a glance
+            </h2>
             <LedgerTable
               caption="Your five funds"
               columns={columns}
@@ -97,49 +122,21 @@ export default function OverviewPage() {
               rowKey={(f) => f.identity.scheme_code}
               rowHref={(f) => `/app/fund/${f.identity.scheme_code}`}
             />
-          </div>
-
-          {/* Phones: 2-line ledger entries */}
-          <ul className="border-t-2 border-ink bg-sheet md:hidden">
-            {data.funds.map((f) => (
-              <li key={f.identity.scheme_code} className="border-b border-rule last:border-b-0">
-                <Link href={`/app/fund/${f.identity.scheme_code}`} className="flex min-h-16 flex-col justify-center gap-1 px-4 py-3">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 font-medium">
-                      <FundDot colour={f.identity.colour} />
-                      {f.identity.short_name}
-                    </span>
-                    <span className="font-bold tabular-nums">{f.latest?.nav_display ?? "–"}</span>
-                  </span>
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-small text-ink-soft">
-                    <span className="inline-flex gap-1">
-                      1D <Change f={f} n="1" />
-                    </span>
-                    <span className="inline-flex gap-1">
-                      7D <Change f={f} n="7" />
-                    </span>
-                    <span className="inline-flex gap-1">
-                      30D <Change f={f} n="30" />
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          </section>
           <DateRangeCaption range={data.funds[0]?.changes["30"]?.date_range} prefix="30-day date range: " />
 
-          <section aria-labelledby="moves-title" className="flex flex-col gap-3 pt-4">
-            <h2 id="moves-title" className="text-section">
+          <section aria-labelledby="moves-title" className="card flex flex-col overflow-hidden">
+            <h2 id="moves-title" className="px-4 pt-4 pb-3 text-[17px] font-semibold">
               Recent big moves
             </h2>
             {data.recent_moves.length === 0 ? (
-              <p className="text-body text-ink-soft">{data.recent_moves_empty}</p>
+              <p className="px-4 pb-4 text-body text-ink-soft">{data.recent_moves_empty}</p>
             ) : (
-              <ul className="border-t border-rule">
+              <ul>
                 {data.recent_moves.map((m: MoveDay) => (
-                  <li key={`${m.scheme_code}-${m.date}`} className="border-b border-rule">
-                    <Link href={`/app/fund/${m.scheme_code}`} className="grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-1 py-2 hover:bg-sheet sm:grid-cols-[9rem_1fr_8rem_6rem]">
-                      <span className="text-small text-ink-soft sm:order-none">{m.date_display}</span>
+                  <li key={`${m.scheme_code}-${m.date}`} className="border-t border-rule">
+                    <Link href={`/app/fund/${m.scheme_code}`} className="grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-2 transition-colors hover:bg-surface sm:grid-cols-[9rem_1fr_8rem_6rem]">
+                      <span className="text-small text-ink-soft">{m.date_display}</span>
                       <span className="col-start-1 row-start-2 sm:col-auto sm:row-auto">
                         <FundChip name={m.short_name} colour={m.colour} />
                       </span>

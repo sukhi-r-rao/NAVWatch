@@ -78,7 +78,7 @@ export default function ComparePage() {
         <SnapshotLabel source={source} />
       </header>
 
-      <section aria-label="Indexed chart" className="flex flex-col gap-4">
+      <section aria-label="Indexed chart" className="card flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1" role="group" aria-label="Funds shown (at least 2)">
             {data.funds.map((cf) => {
@@ -123,7 +123,7 @@ export default function ComparePage() {
         </div>
 
         {use3d ? (
-          <div className="h-[360px] rounded-[4px] border border-rule bg-sheet lg:h-[460px]">
+          <div className="h-[360px] rounded-2xl border border-rule bg-sheet lg:h-[460px]">
             <CompareRibbons funds={funds} focus={focus} />
           </div>
         ) : (
@@ -148,7 +148,7 @@ export default function ComparePage() {
         <h2 id="table-title" className="text-section">
           Side by side
         </h2>
-        <div className="border-t-2 border-ink bg-sheet">
+        <div className="card overflow-hidden">
           <LedgerTable<CompareRow>
             caption="Comparison of the five funds over the past 30 days, in fund order"
             rows={data.table}

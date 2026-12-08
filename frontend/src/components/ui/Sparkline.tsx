@@ -26,8 +26,9 @@ export function Sparkline({
   const last = vals.length - 1;
   return (
     <svg role="img" aria-label={label} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block">
-      <polyline points={d} fill="none" stroke={colour} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(last)} cy={y(vals[last])} r={3} fill="var(--stamp)" />
+      <polygon points={`${x(0)},${height} ${d} ${x(last)},${height}`} fill={colour} opacity={0.12} />
+      <polyline points={d} fill="none" stroke={colour} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x(last)} cy={y(vals[last])} r={3} fill={colour} />
     </svg>
   );
 }

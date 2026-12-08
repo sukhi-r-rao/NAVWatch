@@ -9,7 +9,7 @@ import { LoadError, SnapshotLabel } from "@/components/app/bits";
 /** Status marker per fund: added entries (ink), nothing new (soft), failed (loss). */
 function FundStatus({ f }: { f: RunFund }) {
   const tone = f.status === "error" ? "text-loss" : f.status === "ok" ? "text-ink" : "text-ink-soft";
-  const dot = f.status === "error" ? "bg-loss" : f.status === "ok" ? "bg-gain" : "bg-rule";
+  const dot = f.status === "error" ? "bg-[var(--error)]" : f.status === "ok" ? "bg-[var(--success)]" : "bg-[var(--neutral)]";
   return (
     <li className="flex items-baseline gap-2 text-small">
       <span aria-hidden className={`inline-block size-2 shrink-0 translate-y-[-1px] rounded-full ${dot}`} />
@@ -33,7 +33,7 @@ function RunEntry({ run }: { run: Run }) {
         <h3 className="text-body font-bold">{run.run_at_display}</h3>
         <span className="text-small text-ink-soft">{run.run_type}</span>
         {failed && (
-          <span className="rounded-[2px] bg-[color-mix(in_srgb,var(--loss)_10%,transparent)] px-2 text-caption font-medium text-loss">
+          <span className="rounded-md bg-[color-mix(in_srgb,var(--loss)_10%,transparent)] px-2 text-caption font-medium text-loss">
             {run.failed} of {run.funds.length} failed
           </span>
         )}
@@ -72,7 +72,7 @@ export default function StatusPage() {
           Recent runs
         </h2>
         {data.runs.length === 0 ? (
-          <p className="rounded-[4px] border border-dashed border-rule p-6 text-body text-ink-soft">
+          <p className="rounded-2xl border border-dashed border-rule p-6 text-body text-ink-soft">
             No runs recorded yet. The first scheduled run is tonight at 23:30 IST.
           </p>
         ) : (

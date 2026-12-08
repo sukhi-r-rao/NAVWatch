@@ -48,7 +48,7 @@ function Palette({ open, onOpenChange, onAsk }: { open: boolean; onOpenChange: (
     fn();
   };
   const item =
-    "flex h-10 cursor-pointer items-center gap-3 rounded-[3px] px-3 text-small outline-none data-[selected=true]:bg-paper data-[disabled=true]:opacity-50";
+    "flex h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-small outline-none data-[selected=true]:bg-paper data-[disabled=true]:opacity-50";
   const group = "px-1.5 pb-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:text-ink-soft";
   const go = (href: string) => run(() => router.push(href));
   const q = search.trim();
@@ -59,7 +59,7 @@ function Palette({ open, onOpenChange, onAsk }: { open: boolean; onOpenChange: (
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/20 data-[state=open]:animate-[fade-in_160ms_ease-out]" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-[20%] left-1/2 z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[4px] border border-rule bg-sheet text-ink shadow-float data-[state=open]:animate-[palette-in_160ms_cubic-bezier(0.2,0,0,1)]"
+          className="fixed top-[20%] left-1/2 z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-2xl border border-rule bg-sheet text-ink shadow-float data-[state=open]:animate-[palette-in_160ms_cubic-bezier(0.2,0,0,1)]"
         >
           <Dialog.Title className="sr-only">Ask or jump to</Dialog.Title>
           <Command label="Ask or jump to" loop>
@@ -168,7 +168,7 @@ function AskDrawer({ open, onOpenChange, startId }: { open: boolean; onOpenChang
             <Link href="/app/ask" onClick={() => onOpenChange(false)} className="ml-auto text-small text-ink-soft underline underline-offset-[3px] hover:text-ink">
               Open the Ask page
             </Link>
-            <Dialog.Close aria-label="Close" className="inline-flex size-9 items-center justify-center rounded-[3px] text-ink-soft hover:bg-sheet hover:text-ink">
+            <Dialog.Close aria-label="Close" className="inline-flex size-9 items-center justify-center rounded-lg text-ink-soft hover:bg-sheet hover:text-ink">
               <X size={20} strokeWidth={1.5} aria-hidden />
             </Dialog.Close>
           </div>

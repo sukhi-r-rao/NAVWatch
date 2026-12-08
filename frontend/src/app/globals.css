@@ -23,33 +23,35 @@
   --color-fund-118989: var(--fund-118989);
   --color-fund-119016: var(--fund-119016);
   --color-fund-130503: var(--fund-130503);
-  --font-sans: var(--font-text), system-ui, sans-serif;
-  --font-display: var(--font-display), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-glow: var(--glow-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --shadow-float: var(--shadow-float);
-  --radius-control: 3px;
-  --radius-panel: 4px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
   --ease-standard: var(--ease-standard);
   --ease-exit: var(--ease-exit);
 }
 
-/* Type scale. Display: Sora 400–500 with tight tracking (never heavy weights); text: Figtree;
-   figures: Martian Mono. Sizes: desktop / mobile. */
-@utility text-hero { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -0.04em;
-  @media (width >= 1024px) { font-size: 60px; line-height: 64px; letter-spacing: -0.045em; } }
-@utility text-page-title { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -0.03em;
-  @media (width >= 1024px) { font-size: 36px; line-height: 42px; } }
-@utility text-section { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -0.025em;
-  @media (width >= 1024px) { font-size: 28px; line-height: 34px; } }
-@utility text-figure { font-family: var(--font-mono); font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.03em;
-  @media (width >= 1024px) { font-size: 34px; line-height: 40px; } }
-@utility text-lead { font-size: 18px; line-height: 28px;
-  @media (width >= 1024px) { font-size: 19px; line-height: 30px; } }
+/* Type scale: Playfair Display for headings, Inter for everything else; figures use Inter's tabular digits. */
+@utility text-hero { font-family: var(--font-playfair); font-size: 42px; line-height: 48px; font-weight: 600; letter-spacing: -0.015em;
+  @media (width >= 1024px) { font-size: 66px; line-height: 74px; letter-spacing: -0.02em; } }
+@utility text-page-title { font-family: var(--font-playfair); font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em;
+  @media (width >= 1024px) { font-size: 36px; line-height: 44px; } }
+@utility text-section { font-family: var(--font-playfair); font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;
+  @media (width >= 1024px) { font-size: 34px; line-height: 42px; } }
+@utility text-figure { font-family: var(--font-inter); font-variant-numeric: tabular-nums; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em;
+  @media (width >= 1024px) { font-size: 40px; line-height: 46px; } }
+@utility text-lead { font-size: 17px; line-height: 28px;
+  @media (width >= 1024px) { font-size: 18px; line-height: 30px; } }
 @utility text-body { font-size: 16px; line-height: 25px; }
 @utility text-small { font-size: 14px; line-height: 20px; }
 @utility text-caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
-/* Section labels: small mono caps above headings, the way a data product labels its panels. */
-@utility text-label { font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+@utility text-label { font-family: var(--font-inter); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 @utility measure { max-width: 68ch; }
 @utility page-grid { width: 100%; max-width: calc(1200px + 2 * 20px); margin-inline: auto; padding-inline: 20px;
   @media (width >= 1024px) { max-width: calc(1200px + 2 * 48px); padding-inline: 48px; } }
@@ -64,9 +66,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 h1, h2, h3 { text-wrap: balance; }
-h1, h2, h3, h4 { font-family: var(--font-display); }
+h1, h2, h3 { font-family: var(--font-playfair), Georgia, serif; }
+h1, h2, h3, .text-hero, .text-section, .text-page-title { font-variant-numeric: lining-nums; }
 /* Every figure (NAVs, changes, counts) in the mono face, slightly smaller so its wide set fits. */
-.tabular-nums { font-family: var(--font-mono); font-size: 0.92em; letter-spacing: -0.02em; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
 p { text-wrap: pretty; }
 .nowrap { white-space: nowrap; }
 
@@ -88,7 +91,6 @@ p { text-wrap: pretty; }
 .skeleton-bar { animation: skeleton-fill 1.2s ease-in-out infinite; }
 
 /* Stamp landing (spec 5.7) */
-@keyframes stamp-land { from { transform: rotate(-6deg) scale(1.15); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
 
 /* Ribbon draw-in for the SVG poster (spec 15.1) */
 @keyframes draw-line { to { stroke-dashoffset: 0; } }
@@ -126,3 +128,29 @@ p { text-wrap: pretty; }
     right: min(0px, calc((100% - 44px) / 2));
   }
 }
+
+/* ---------------------------------------------------------------- fintech surfaces and motion */
+@utility card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 55%, var(--sheet)), var(--sheet)); border: 1px solid var(--rule); border-radius: 16px; }
+@utility card-hover { transition: transform 200ms var(--ease-standard), border-color 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard);
+  &:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--stamp) 55%, var(--rule)); box-shadow: var(--shadow-float); } }
+@utility text-gradient { background: linear-gradient(100deg, var(--stamp), color-mix(in srgb, var(--glow-2) 72%, var(--stamp))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Faint grid and two soft light sources behind hero sections. */
+.aurora { position: relative; isolation: isolate; }
+.aurora::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 78% 30%, color-mix(in srgb, var(--glow-2) 16%, transparent), transparent 70%),
+              radial-gradient(45% 50% at 12% 8%, color-mix(in srgb, var(--stamp) 15%, transparent), transparent 70%); }
+.aurora::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55;
+  background-image: linear-gradient(var(--rule-faint) 1px, transparent 1px), linear-gradient(90deg, var(--rule-faint) 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: radial-gradient(75% 70% at 55% 35%, #000 20%, transparent 78%); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise-in 700ms var(--ease-standard) both; animation-delay: var(--d, 0ms); }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-y { animation: float-y 6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee-wrap:hover .marquee, .marquee-wrap:focus-within .marquee, .marquee-wrap[data-paused="true"] .marquee { animation-play-state: paused; }
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--stamp) 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--stamp); animation: pulse-dot 1.8s ease-out infinite; }
+.reveal[data-hidden="true"] { opacity: 0; transform: translateY(24px); }
+.reveal { transition: opacity 600ms var(--ease-standard), transform 600ms var(--ease-standard); transition-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) { .marquee, .float-y, .rise, .live-dot { animation: none !important; } .reveal[data-hidden="true"] { opacity: 1; transform: none; } }

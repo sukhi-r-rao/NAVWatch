@@ -34,7 +34,7 @@ export function RiskPanel({ risk }: { risk: Risk }) {
       {!risk.enough_data ? (
         <p className="text-small text-ink-soft">Not enough saved entries yet to work out these figures.</p>
       ) : (
-        <dl className="border-t border-ink">
+        <dl className="border-t border-rule">
           <Row label="Volatility" info={risk.info.volatility}>
             {risk.volatility_display}
           </Row>

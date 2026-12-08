@@ -48,7 +48,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const resolvedTheme = theme === "system" ? (systemDark ? "night" : "day") : theme;
 
-  // The app owns the theme only while it is mounted; the landing page is always Day ledger.
+  // The app owns the theme only while it is mounted; the landing page is always warm ivory.
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
   }, [resolvedTheme]);

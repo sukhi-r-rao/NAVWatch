@@ -11,7 +11,7 @@ export function StampMark({
   return (
     <span
       aria-hidden
-      className={`text-label inline-flex items-center gap-1.5 rounded-[2px] border border-stamp bg-sheet px-2 py-1 text-stamp ${className}`}
+      className={`text-label inline-flex items-center gap-1.5 rounded-md border border-stamp bg-sheet px-2 py-1 text-stamp ${className}`}
       style={style}
     >
       <span className="inline-block size-1.5 rounded-full bg-stamp" />

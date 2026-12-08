@@ -8,10 +8,13 @@ const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL;
 export function Closing({ snapshot }: { snapshot: Snapshot }) {
   return (
     <>
-      <section aria-label="Open the dashboard" className="border-t border-rule">
-        <div className="page-grid flex flex-col items-start gap-6 py-16 md:flex-row md:items-center md:justify-between lg:py-24">
-          <p className="text-section max-w-[24ch]">Tonight&apos;s entries will be in by 23:30.</p>
-          <ButtonLink href="/app" className="h-11 px-5">
+      <section aria-label="Open the dashboard" className="page-grid py-12 lg:py-20">
+        <div className="obsidian card aurora flex flex-col items-center gap-6 overflow-hidden px-6 py-16 text-center lg:py-24">
+          <p className="text-hero max-w-[18ch]">
+            Tonight&apos;s entries land by <span className="text-gradient">23:30 IST.</span>
+          </p>
+          <p className="text-lead max-w-[46ch] text-ink-soft">Open the dashboard to see the five funds, compare them on one scale and ask your own questions.</p>
+          <ButtonLink href="/app" className="h-12 px-7">
             Open the dashboard
           </ButtonLink>
         </div>

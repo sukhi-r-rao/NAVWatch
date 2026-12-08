@@ -81,7 +81,7 @@ function AskPageInner() {
                     type="button"
                     disabled={down}
                     onClick={() => send(q)}
-                    className="h-full w-full rounded-[4px] border border-rule bg-sheet px-4 py-3 text-left text-small hover:border-ink-soft disabled:opacity-50"
+                    className="h-full w-full rounded-2xl border border-rule bg-sheet px-4 py-3 text-left text-small hover:border-ink-soft disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -95,7 +95,7 @@ function AskPageInner() {
               <li key={t.id} className="flex flex-col gap-3">
                 <QuestionLine question={t.question} />
                 <div
-                  className={`rounded-[4px] transition-shadow lg:cursor-pointer ${sel?.id === t.id && hasWorking(t) ? "lg:ring-2 lg:ring-stamp/40" : ""}`}
+                  className={`rounded-2xl transition-shadow lg:cursor-pointer ${sel?.id === t.id && hasWorking(t) ? "lg:ring-2 lg:ring-stamp/40" : ""}`}
                   onClick={() => setSelected(t.id)}
                 >
                   <TurnAnswer turn={t} identities={byCode} onSuggest={send} workingClassName="lg:hidden" />
@@ -122,7 +122,7 @@ function AskPageInner() {
       </div>
 
       <aside aria-labelledby="working-title" className="hidden lg:col-span-5 lg:block">
-        <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col gap-3 overflow-y-auto rounded-[4px] border border-rule bg-sheet p-6">
+        <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col gap-3 overflow-y-auto card p-6">
           <h2 id="working-title" className="text-small font-bold tracking-wide text-ink-soft uppercase">
             Working
           </h2>

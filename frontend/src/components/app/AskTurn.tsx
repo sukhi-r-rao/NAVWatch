@@ -20,7 +20,7 @@ export function TurnAnswer({
   if (turn.status === "pending") return <Skeleton rows={3} label="Working out the answer" />;
   if (turn.status === "error" || !turn.answer)
     return (
-      <p role="alert" className="rounded-[4px] border border-dashed border-rule bg-paper p-5 text-body text-ink-soft">
+      <p role="alert" className="rounded-2xl border border-dashed border-rule bg-paper p-5 text-body text-ink-soft">
         {turn.error ?? "Something went wrong. Try asking again."}
       </p>
     );
@@ -41,6 +41,6 @@ export function TurnAnswer({
 /** The user's question, set as a right-aligned ledger note. */
 export function QuestionLine({ question }: { question: string }) {
   return (
-    <p className="self-end rounded-[4px] bg-ink px-4 py-2.5 text-body text-sheet max-w-[85%] whitespace-pre-line break-words">{question}</p>
+    <p className="self-end rounded-2xl bg-ink px-4 py-2.5 text-body text-sheet max-w-[85%] whitespace-pre-line break-words">{question}</p>
   );
 }

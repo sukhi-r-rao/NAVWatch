@@ -32,7 +32,7 @@ export function CompareChart({ funds, focus, asTable = false }: { funds: Compare
 
   if (asTable)
     return (
-      <div className="overflow-x-auto border-t-2 border-ink bg-sheet">
+      <div className="card overflow-x-auto">
         <table className="w-full border-collapse text-small">
           <caption className="sr-only">Indexed values, each fund rescaled to 100 on its first date</caption>
           <thead>

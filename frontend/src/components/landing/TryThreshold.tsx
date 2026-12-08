@@ -88,7 +88,7 @@ export function TryThreshold({ funds }: { funds: SnapshotFund[] }) {
           role="group"
           aria-label={`Daily changes for ${fund.short_name}. Use the left and right arrow keys to read each day.`}
           onKeyDown={onKey}
-          className="relative h-[360px] rounded-[4px] border border-rule bg-sheet lg:h-[460px]"
+          className="relative h-[360px] rounded-2xl border border-rule bg-sheet lg:h-[460px]"
         >
           {mode?.three ? (
             <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} instant={mode.reduced} />

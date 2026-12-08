@@ -57,7 +57,7 @@ export default function FundPage() {
   return (
     <div className="page-grid flex flex-col gap-12 pt-6 lg:pt-10">
       <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="card flex min-w-0 flex-col gap-8 p-4 sm:p-6">
           {/* Header */}
           <header className="flex flex-col gap-2">
             <h1 className="text-page-title inline-flex items-center gap-3">
@@ -109,7 +109,7 @@ export default function FundPage() {
           <FundChart series={data.series} colour={id.colour} dateRange={data.date_range} name={id.short_name} />
         </div>
 
-        <aside className="flex flex-col gap-6">
+        <aside className="card flex h-fit flex-col gap-6 p-5">
           <RiskPanel risk={data.risk} />
           <Link href={`/app/ask?fund=${code}`} className={buttonClass("secondary", "self-start")}>
             <MessageSquareText size={20} strokeWidth={1.5} aria-hidden />
@@ -130,7 +130,7 @@ export default function FundPage() {
             Download CSV
           </a>
         </div>
-        <div className="border-t-2 border-ink bg-sheet">
+        <div className="card overflow-hidden">
           <LedgerTable<Day>
             caption={`Ledger entries for ${id.short_name}, newest first`}
             rows={data.ledger}

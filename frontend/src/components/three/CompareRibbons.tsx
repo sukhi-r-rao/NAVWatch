@@ -22,7 +22,7 @@ const DIST = CAMERA.distanceTo(TARGET);
 function readPalette() {
   const s = getComputedStyle(document.documentElement);
   const v = (n: string, d: string) => s.getPropertyValue(n).trim() || d;
-  return { rule: v("--rule", "#C7D3E3"), inkSoft: v("--ink-soft", "#4A5A73") };
+  return { rule: v("--rule", "#D8CFC0"), inkSoft: v("--ink-soft", "#57534A") };
 }
 
 type Layout = {
@@ -190,7 +190,7 @@ export default function CompareRibbons({ funds, focus }: { funds: CompareFund[];
           ref={(e) => {
             endRefs.current[k] = e;
           }}
-          className="pointer-events-none absolute top-0 left-0 inline-flex translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-[4px] bg-sheet/85 px-1 text-[11px] leading-4 font-medium text-ink"
+          className="pointer-events-none absolute top-0 left-0 inline-flex translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-2xl bg-sheet/85 px-1 text-[11px] leading-4 font-medium text-ink"
           style={{ visibility: "hidden", opacity: focus !== null && focus !== r.fund.identity.scheme_code ? 0.3 : 1 }}
         >
           {/* Fund colours are for lines and dots only; label text stays ink for contrast. */}

@@ -42,7 +42,7 @@ export function TonightsEntries({ funds, play, dateRange }: { funds: SnapshotFun
       </h2>
 
       {/* Desktop and tablet: ruled table */}
-      <div className="hidden overflow-x-auto border-t-2 border-ink bg-sheet sm:block">
+      <div className="hidden card overflow-x-auto sm:block">
         <table className="w-full border-collapse text-small">
           <caption className="sr-only">Latest NAV for each fund</caption>
           <thead>
@@ -58,7 +58,7 @@ export function TonightsEntries({ funds, play, dateRange }: { funds: SnapshotFun
             {funds.map((f, i) => (
               <tr key={f.scheme_code} className="h-14 border-b border-rule last:border-b-0">
                 <th scope="row" className="px-4 text-left font-medium">
-                  <a href={`/app/fund/${f.scheme_code}`} className="inline-flex items-center gap-2 rounded-[2px] hover:underline">
+                  <a href={`/app/fund/${f.scheme_code}`} className="inline-flex items-center gap-2 rounded-md hover:underline">
                     <FundDot colour={f.colour} />
                     {f.short_name}
                   </a>
@@ -80,7 +80,7 @@ export function TonightsEntries({ funds, play, dateRange }: { funds: SnapshotFun
       </div>
 
       {/* Phones: 2-line ledger entries (fund and NAV; date and change) */}
-      <ul className="border-t-2 border-ink bg-sheet sm:hidden">
+      <ul className="card overflow-hidden sm:hidden">
         {funds.map((f, i) => (
           <li key={f.scheme_code} className="border-b border-rule last:border-b-0">
             <a href={`/app/fund/${f.scheme_code}`} className="flex min-h-16 flex-col justify-center gap-1 px-4 py-3">

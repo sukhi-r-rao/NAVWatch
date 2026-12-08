@@ -15,7 +15,7 @@ type Palette = { gain: string; loss: string; stamp: string; rule: string; inkSof
 function readPalette(): Palette {
   const s = getComputedStyle(document.documentElement);
   const v = (n: string, d: string) => s.getPropertyValue(n).trim() || d;
-  return { gain: v("--gain", "#16765A"), loss: v("--loss", "#B03A2E"), stamp: v("--stamp", "#5B3E99"), rule: v("--rule", "#C7D3E3"), inkSoft: v("--ink-soft", "#4A5A73") };
+  return { gain: v("--gain", "#3F6347"), loss: v("--loss", "#98403F"), stamp: v("--stamp", "#B69B72"), rule: v("--rule", "#D8CFC0"), inkSoft: v("--ink-soft", "#57534A") };
 }
 
 /** Threshold plane that springs to its height (stiffness 170, damping 22). */
@@ -252,7 +252,7 @@ export default function ThresholdField({
       ))}
       <div
         ref={tip}
-        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-[3px] bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
+        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
         style={{ visibility: "hidden" }}
       >
         {sel ? dayLabel(sel) : ""}

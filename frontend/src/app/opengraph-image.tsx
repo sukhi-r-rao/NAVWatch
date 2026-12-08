@@ -24,27 +24,27 @@ export default function OpengraphImage() {
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#EEF1F5", color: "#13243F", padding: 64 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#F5F1E9", color: "#242320", padding: 64 }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 520 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 30, fontWeight: 800 }}>
             NAVWatch
-            <div style={{ width: 20, height: 20, border: "3px solid #5B3E99", borderRadius: 5, transform: "rotate(-4deg)" }} />
+            <div style={{ width: 20, height: 20, border: "3px solid #B69B72", borderRadius: 5, transform: "rotate(-4deg)" }} />
           </div>
           <div style={{ fontSize: 60, lineHeight: 1.05, fontWeight: 800, letterSpacing: -1.8 }}>
             A passbook for five HDFC funds that fills itself in every night.
           </div>
-          <div style={{ display: "flex", fontSize: 22, color: "#4A5A73" }}>{`Last entry: ${snapshot.freshness.as_of_display ?? "–"}`}</div>
+          <div style={{ display: "flex", fontSize: 22, color: "#57534A" }}>{`Last entry: ${snapshot.freshness.as_of_display ?? "–"}`}</div>
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "flex-end" }}>
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
             {Array.from({ length: 14 }, (_, i) => (
-              <line key={i} x1={0} x2={W} y1={30 + i * 28} y2={30 + i * 28} stroke="#C7D3E3" strokeWidth={1} />
+              <line key={i} x1={0} x2={W} y1={30 + i * 28} y2={30 + i * 28} stroke="#D8CFC0" strokeWidth={1} />
             ))}
             {paths.map((p) => (
               <path key={p.colour} d={p.d} fill="none" stroke={p.colour} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
             ))}
             {paths.map((p) => (
-              <circle key={`d${p.colour}`} cx={p.end[0]} cy={p.end[1]} r={7} fill="#5B3E99" />
+              <circle key={`d${p.colour}`} cx={p.end[0]} cy={p.end[1]} r={7} fill="#B69B72" />
             ))}
           </svg>
         </div>

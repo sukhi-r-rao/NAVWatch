@@ -1,128 +1,131 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Snapshot } from "@/lib/snapshot";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ButtonLink } from "@/components/ui/Button";
+import { ChangeValue } from "@/components/ui/ChangeValue";
+import { FundDot } from "@/components/ui/FundChip";
 import { LedgerRibbonsPoster } from "@/components/three/LedgerRibbonsPoster";
-import { DRAW_TOTAL, ribbonLabel } from "@/components/three/ledgerLayout";
-import { TonightsEntries } from "./TonightsEntries";
 
-const LedgerRibbons = dynamic(() => import("@/components/three/LedgerRibbons"), { ssr: false });
+const NavSkyline = dynamic(() => import("@/components/three/NavSkyline"), { ssr: false });
 
-type Mode = "pending" | "poster" | "3d";
+type Mode = { three: boolean; reduced: boolean } | null;
 
-/** Decides between WebGL and the SVG poster (spec 6.4 and 15.1). */
-function pickMode(): { mode: Mode; phone: boolean; reduced: boolean } {
-  const reduced = prefersReducedMotion();
-  const w = window.innerWidth;
-  const phone = w < 640;
-  const cores = navigator.hardwareConcurrency ?? 4;
-  let webgl2 = false;
-  try {
-    webgl2 = !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    webgl2 = false;
-  }
-  const reduce3d = localStorage.getItem("navwatch-reduce-3d") === "1";
-  const lowPower = (phone || w < 768) && cores <= 4;
-  return { mode: webgl2 && !lowPower && !reduce3d ? "3d" : "poster", phone, reduced };
-}
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export function Hero({ snapshot }: { snapshot: Snapshot }) {
   const router = useRouter();
   const funds = snapshot.funds;
   const f = snapshot.freshness;
-  const [state, setState] = useState<{ mode: Mode; phone: boolean; reduced: boolean }>({ mode: "pending", phone: false, reduced: false });
-  const [ink, setInk] = useState(false);
-  const [tapped, setTapped] = useState(-1);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [mode, setMode] = useState<Mode>(null);
+  const [active, setActive] = useState(-1);
 
   useEffect(() => {
-    const s = pickMode();
-    setState(s);
-    if (s.reduced) setInk(true);
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
+    let webgl2 = false;
+    try {
+      webgl2 = !!document.createElement("canvas").getContext("webgl2");
+    } catch {}
+    const low = window.innerWidth < 768 && (navigator.hardwareConcurrency ?? 4) <= 4;
+    const off = localStorage.getItem("navwatch-reduce-3d") === "1";
+    setMode({ three: webgl2 && !low && !off, reduced: prefersReducedMotion() });
   }, []);
 
-  /** The ribbons have started drawing: write tonight's digits once they finish (one orchestrated moment). */
-  const startInkAfterDraw = useCallback(() => {
-    if (timer.current) return;
-    timer.current = setTimeout(() => setInk(true), DRAW_TOTAL * 1000);
-  }, []);
-
-  useEffect(() => {
-    if (state.mode === "poster" && !state.reduced) startInkAfterDraw();
-  }, [state, startInkAfterDraw]);
-
-  const open = useCallback((code: number) => router.push(`/app/fund/${code}`), [router]);
-
-  const visual =
-    state.mode === "3d" ? (
-      <LedgerRibbons
-        funds={funds}
-        instant={state.reduced}
-        tilt={!state.reduced && !state.phone}
-        dprMax={state.phone ? 1.5 : 1.75}
-        onReady={state.reduced ? undefined : startInkAfterDraw}
-        onOpen={open}
-      />
-    ) : (
-      <LedgerRibbonsPoster
-        funds={state.mode === "pending" ? [] : funds}
-        animate={!state.reduced}
-        active={tapped}
-        onSelect={state.mode === "poster" ? setTapped : undefined}
-      />
-    );
+  const first = funds[0];
+  const mid = funds.find((x) => x.scheme_code === 118989) ?? first;
 
   return (
-    <>
-      <section className="page-grid grid grid-cols-1 gap-8 pt-8 pb-12 lg:min-h-[640px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-4 lg:pb-16">
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          <h1 className="text-hero max-w-[12ch] lg:max-w-none">A passbook for five HDFC funds that fills itself in every night.</h1>
-          <p className="text-lead max-w-[34ch] text-ink-soft">
-            NAVWatch records each fund&apos;s NAV after AMFI publishes it, and answers your questions with exact changes and dates. It never
+    <section className="aurora -mt-16 overflow-hidden pt-16">
+      <div className="page-grid grid grid-cols-1 items-center gap-8 pt-10 pb-14 lg:min-h-[calc(100vh-64px)] lg:grid-cols-12 lg:pt-4">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+          <p className="rise inline-flex w-fit items-center gap-2.5 rounded-full border border-rule bg-sheet/70 px-3.5 py-1.5 text-small text-ink-soft backdrop-blur">
+            <span className="live-dot" aria-hidden />
+            {f.stale ? "Last entry" : "Latest NAVs"} {f.as_of_display} · saved {f.saved_time_display} IST
+          </p>
+          <h1 className="text-hero rise" style={d(80)}>
+            Five HDFC funds. Every night&apos;s NAV. <span className="text-gradient">No guesswork.</span>
+          </h1>
+          <p className="text-lead rise max-w-[44ch] text-ink-soft" style={d(160)}>
+            NAVWatch records each fund&apos;s official NAV, flags the days that moved, and answers your questions with the exact dates and the working. It never
             predicts.
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ButtonLink href="/app" className="h-11 px-5">
+          <div className="rise flex flex-wrap items-center gap-3" style={d(240)}>
+            <ButtonLink href="/app" className="group h-12 px-6">
               Open the dashboard
+              <ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" />
             </ButtonLink>
-            <ButtonLink href="/methodology" variant="text">
-              See how the numbers are worked out
+            <ButtonLink href="/methodology" variant="secondary" className="h-12 px-5">
+              How it&apos;s calculated
             </ButtonLink>
           </div>
-          <p className={`text-small ${f.stale ? "text-loss" : "text-ink-soft"}`}>
-            Last entry: {f.as_of_display}, saved {f.saved_time_display} IST
-            {f.stale ? ". This is more than 4 days old." : ""}
+          <dl className="rise mt-2 grid max-w-md grid-cols-3 divide-x divide-rule border-t border-rule pt-5" style={d(320)}>
+            {[
+              ["Funds tracked", String(funds.length)],
+              ["History kept", "30 days"],
+              ["Nightly run", "23:30 IST"],
+            ].map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-1 px-4 first:pl-0">
+                <dt className="text-caption text-ink-soft">{k}</dt>
+                <dd className="text-[19px] font-semibold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="relative min-w-0 lg:col-span-7">
+          <div className="relative h-[340px] sm:h-[440px] lg:h-[580px]" aria-hidden="true">
+            {mode?.three ? (
+              <NavSkyline funds={funds} active={active} onActive={setActive} instant={mode.reduced} onOpen={(c) => router.push(`/app/fund/${c}`)} />
+            ) : (
+              <LedgerRibbonsPoster funds={mode ? funds : []} animate={!mode?.reduced} active={active} />
+            )}
+          </div>
+
+          {[mid, first].map((x, i) => (
+            <div
+              key={x.scheme_code}
+              className={`float-y pointer-events-none absolute hidden rounded-2xl border border-rule bg-sheet/80 px-4 py-3 shadow-float backdrop-blur-md md:block ${
+                i === 0 ? "top-4 right-0" : "bottom-40 left-0"
+              }`}
+              style={d(i * 1500)}
+            >
+              <p className="flex items-center gap-2 text-caption text-ink-soft">
+                <FundDot colour={x.colour} />
+                {x.short_name} · {x.latest.date_display}
+              </p>
+              <p className="mt-1 text-[22px] font-semibold tabular-nums">{x.latest.nav_display}</p>
+              <p className="flex items-center gap-1.5 text-caption text-ink-soft">
+                <ChangeValue display={x.latest.change_display} direction={x.latest.direction} /> since previous
+              </p>
+            </div>
+          ))}
+
+          <ul className="flex flex-wrap justify-center gap-2" aria-label="Funds in the chart">
+            {funds.map((x, i) => (
+              <li key={x.scheme_code}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActive(i)}
+                  onMouseLeave={() => setActive(-1)}
+                  onFocus={() => setActive(i)}
+                  onBlur={() => setActive(-1)}
+                  onClick={() => router.push(`/app/fund/${x.scheme_code}`)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rule bg-sheet/70 px-3 py-1.5 text-small transition-colors hover:border-stamp"
+                >
+                  <FundDot colour={x.colour} />
+                  {x.short_name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-center text-caption text-ink-soft">
+            Each row is a fund, each column a trading day, rescaled to 100. {snapshot.compare.date_range}
           </p>
         </div>
-
-        {/* Phones: after the buttons, full-bleed 300 px. Tablet: above the text, 360 px. Desktop: columns 6–12, bleeding 48 px right. */}
-        <div className="-mx-5 flex flex-col sm:order-first sm:mx-0 lg:order-none lg:col-span-7 lg:-mr-12">
-          <div
-            className="relative h-[300px] w-full sm:h-[360px] lg:h-[520px]"
-            onClick={() => setTapped(-1)}
-            aria-hidden="true"
-          >
-            {visual}
-          </div>
-          {state.mode === "poster" && (
-            <p aria-live="polite" className="min-h-5 px-5 text-small text-ink-soft sm:px-0">
-              {tapped >= 0 ? ribbonLabel(funds[tapped]) : ""}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <div className="page-grid pb-16 lg:pb-32">
-        <TonightsEntries funds={funds} play={ink} dateRange={funds[0]?.change_30?.date_range ?? null} />
       </div>
-    </>
+    </section>
   );
 }

@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string | number>({
 }) {
   const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex h-8 items-center rounded-[3px] bg-paper p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex h-8 items-center rounded-lg bg-paper p-0.5">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string | number>({
               <m.span
                 layoutId={`seg-${id}`}
                 transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                className="absolute inset-0 rounded-[3px] border border-rule bg-sheet"
+                className="absolute inset-0 rounded-lg border border-rule bg-sheet"
               />
             )}
             <span className="relative">{o.label}</span>

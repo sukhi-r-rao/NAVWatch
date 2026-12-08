@@ -13,7 +13,7 @@ export function FundChip({
   className = "",
   ...props
 }: { name: string; colour: string; selected?: boolean; as?: "span" | "button" } & ComponentProps<"button">) {
-  const cls = `inline-flex h-6 items-center gap-2 rounded-[3px] px-2.5 text-small whitespace-nowrap border ${
+  const cls = `inline-flex h-6 items-center gap-2 rounded-lg px-2.5 text-small whitespace-nowrap border ${
     selected ? "bg-sheet" : "border-transparent bg-transparent"
   } ${as === "button" ? "cursor-pointer hover:bg-sheet transition-colors duration-[120ms] min-h-11 md:min-h-6" : ""} ${className}`;
   const style = selected ? { borderColor: colour } : undefined;

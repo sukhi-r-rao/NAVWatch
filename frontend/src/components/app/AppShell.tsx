@@ -29,7 +29,7 @@ function ThemeToggle() {
       type="button"
       onClick={() => setTheme(night ? "day" : "night")}
       aria-label={night ? "Switch to Day ledger" : "Switch to Night ledger"}
-      className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:bg-sheet hover:text-ink"
+      className="inline-flex size-10 items-center justify-center rounded-lg text-ink-soft hover:bg-sheet hover:text-ink"
     >
       {night ? <Sun size={20} strokeWidth={1.5} aria-hidden /> : <Moon size={20} strokeWidth={1.5} aria-hidden />}
     </button>
@@ -39,16 +39,16 @@ function ThemeToggle() {
 function SettingsMenu() {
   const { theme, setTheme, reduce3d, setReduce3d } = useSettings();
   const item =
-    "flex h-9 cursor-pointer items-center gap-2 rounded-[3px] px-2 text-small outline-none data-[highlighted]:bg-paper";
+    "flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-small outline-none data-[highlighted]:bg-paper";
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label="Settings" className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:bg-sheet hover:text-ink">
+        <button type="button" aria-label="Settings" className="inline-flex size-10 items-center justify-center rounded-lg text-ink-soft hover:bg-sheet hover:text-ink">
           <Settings2 size={20} strokeWidth={1.5} aria-hidden />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-52 rounded-[4px] border border-rule bg-sheet p-1.5 text-ink shadow-float">
+        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-52 card p-1.5 text-ink shadow-float">
           <DropdownMenu.Label className="px-2 pt-1 pb-1 text-caption text-ink-soft">Theme</DropdownMenu.Label>
           <DropdownMenu.RadioGroup value={theme} onValueChange={(v) => setTheme(v as ThemeChoice)}>
             {(["day", "night", "system"] as const).map((t) => (
@@ -77,14 +77,55 @@ function SettingsMenu() {
   );
 }
 
+function SideBar() {
+  const path = usePathname();
+  const { data } = useStatus();
+  const f = data?.freshness;
+  return (
+    <aside className="obsidian fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-rule bg-sheet px-4 py-5 lg:flex">
+      <div className="px-2">
+        <Wordmark />
+      </div>
+      <nav aria-label="App" className="mt-8 flex flex-col gap-1">
+        {TABS.map((t) => {
+          const on = t.match(path);
+          const Icon = t.icon;
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={on ? "page" : undefined}
+              className={`relative flex h-11 items-center gap-3 rounded-xl px-3 text-small font-medium transition-colors duration-200 ${on ? "text-ink" : "text-ink-soft hover:bg-surface hover:text-ink"}`}
+            >
+              {on && <m.span layoutId="app-side" className="absolute inset-0 rounded-xl border border-rule bg-surface" transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }} />}
+              <Icon size={18} strokeWidth={1.75} aria-hidden className={`relative ${on ? "text-stamp" : ""}`} />
+              <span className="relative">{t.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="card mt-auto p-4">
+        <p className="flex items-center gap-2 text-caption text-ink-soft">
+          <span className="live-dot" aria-hidden />
+          Latest NAVs
+        </p>
+        <p className="mt-1.5 text-[17px] font-semibold tabular-nums">{f?.as_of_display ?? "\u2013"}</p>
+        <p className="mt-1 text-caption text-ink-soft">Updates run at 23:30 and 09:00 IST</p>
+      </div>
+    </aside>
+  );
+}
+
 function TopBar() {
   const path = usePathname();
   const { openPalette } = useCommands();
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-sheet">
-      <div className="page-grid flex h-14 items-center gap-6">
-        <Wordmark />
-        <nav aria-label="App" className="hidden h-full items-stretch gap-1 md:flex">
+    <header className="sticky top-0 z-20 border-b border-rule bg-paper/80 backdrop-blur-xl">
+      <div className="page-grid flex h-16 items-center gap-6">
+        <div className="lg:hidden">
+          <Wordmark />
+        </div>
+        <nav aria-label="App" className="hidden h-full items-stretch gap-1 md:flex lg:hidden">
           {TABS.map((t) => {
             const on = t.match(path);
             return (
@@ -92,31 +133,25 @@ function TopBar() {
                 key={t.href}
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex items-center px-3 text-small font-medium transition-colors duration-[120ms] ${on ? "text-ink" : "text-ink-soft hover:text-ink"}`}
+                className={`relative flex items-center px-3 text-small font-medium ${on ? "text-ink" : "text-ink-soft hover:text-ink"}`}
               >
                 {t.label}
-                {on && (
-                  <m.span
-                    layoutId="app-tab"
-                    className="absolute inset-x-3 bottom-0 h-0.5 bg-stamp"
-                    transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                  />
-                )}
+                {on && <span className="absolute inset-x-3 bottom-0 h-0.5 bg-stamp" />}
               </Link>
             );
           })}
         </nav>
+        <button
+          type="button"
+          onClick={openPalette}
+          className="hidden h-10 w-80 cursor-pointer items-center gap-2 rounded-xl border border-rule bg-sheet px-3 text-small text-ink-soft transition-colors hover:border-stamp lg:inline-flex"
+        >
+          <Search size={16} strokeWidth={1.5} aria-hidden />
+          Ask or jump to…
+          <kbd className="ml-auto rounded-md border border-rule px-1.5 text-caption">⌘K</kbd>
+        </button>
         <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            onClick={openPalette}
-            className="hidden h-9 items-center gap-2 rounded-[3px] border border-rule bg-paper px-3 text-small text-ink-soft hover:border-ink-soft sm:inline-flex"
-          >
-            <Search size={16} strokeWidth={1.5} aria-hidden />
-            Ask or jump to…
-            <kbd className="ml-3 rounded-[4px] border border-rule px-1 text-caption">⌘K</kbd>
-          </button>
-          <button type="button" onClick={openPalette} aria-label="Ask or jump to" className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:text-ink sm:hidden">
+          <button type="button" onClick={openPalette} aria-label="Ask or jump to" className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:text-ink lg:hidden">
             <Search size={20} strokeWidth={1.5} aria-hidden />
           </button>
           <ThemeToggle />
@@ -203,7 +238,8 @@ function BottomTabs() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <CommandLayer>
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col bg-paper text-ink lg:pl-60">
+      <SideBar />
       <TopBar />
       <FreshnessLine />
       <ServerBanner />

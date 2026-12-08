@@ -17,7 +17,7 @@ export function SnapshotLabel({ source }: { source: Source }) {
 /** Error with no snapshot to fall back on. */
 export function LoadError({ message }: { message: string }) {
   return (
-    <div role="alert" className="rounded-[4px] border border-dashed border-rule bg-paper p-6 text-body text-ink-soft">
+    <div role="alert" className="rounded-2xl border border-dashed border-rule bg-paper p-6 text-body text-ink-soft">
       {message}
     </div>
   );

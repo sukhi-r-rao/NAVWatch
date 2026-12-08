@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Martian_Mono, Sora } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/MotionProvider";
 
-/* Type pairing dealt by the design-taste skill for software: Sora (display), Figtree (text),
-   Martian Mono (figures and data). Self-hosted by next/font, so no layout shift and no third-party request. */
-const sora = Sora({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-display", display: "swap" });
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-text", display: "swap" });
-const mono = Martian_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+/* From the owner's design board: Playfair Display for headings, Inter for body text and UI. */
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 const LEAD =
   "NAVWatch records each fund's NAV after AMFI publishes it, and answers your questions with exact changes and dates. It never predicts.";
@@ -24,14 +22,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F9FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F171B" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F1E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#F5F1E9" },
   ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${sora.variable} ${figtree.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <body>
         <MotionProvider>{children}</MotionProvider>
       </body>

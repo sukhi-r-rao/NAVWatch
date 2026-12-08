@@ -60,11 +60,11 @@ FUNDS = [
 
 # One distinct colour per fund, used in every chart (frontend spec section 3.1).
 FUND_COLOURS = {
-    151750: "#2F5DA8",  # HDFC Defence – royal ink
-    118955: "#1F8A8A",  # HDFC Flexi Cap – teal
-    118989: "#C27C0E",  # HDFC Mid Cap – ochre
-    119016: "#6B7A8F",  # HDFC Short Term – slate
-    130503: "#A23B72",  # HDFC Small Cap – plum
+    151750: "#557195",  # HDFC Defence – blue
+    118955: "#44796E",  # HDFC Flexi Cap – teal
+    118989: "#A06B2E",  # HDFC Mid Cap – amber
+    119016: "#7F7A71",  # HDFC Short Term – slate
+    130503: "#9C566D",  # HDFC Small Cap – pink
 }
 
 # Fund category shown in --ink-soft next to the name (from MFapi meta.scheme_category).

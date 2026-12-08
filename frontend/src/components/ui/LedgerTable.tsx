@@ -58,7 +58,7 @@ export function LedgerTable<R>({
       <table className="w-full border-collapse text-small">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead className="sticky top-0 z-[1] bg-sheet">
-          <tr className="border-b border-ink">
+          <tr className="border-b border-rule">
             {columns.map((c, i) => {
               const active = sort?.key === c.key;
               const align = c.align === "right" ? "text-right" : "text-left";

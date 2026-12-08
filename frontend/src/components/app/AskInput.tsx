@@ -17,7 +17,7 @@ export function FundPicker({ code, list, onPick }: { code: number; list: Identit
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 items-center gap-1.5 rounded-[3px] border border-rule bg-paper px-2.5 text-small hover:border-ink-soft"
+          className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-rule bg-paper px-2.5 text-small hover:border-ink-soft"
           aria-label={`Question is about ${current?.short_name ?? "a fund"}. Change fund`}
         >
           {current && <FundDot colour={current.colour} />}
@@ -26,7 +26,7 @@ export function FundPicker({ code, list, onPick }: { code: number; list: Identit
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={6} className="z-50 w-64 rounded-[4px] border border-rule bg-sheet p-1.5 text-ink shadow-float">
+        <Popover.Content align="start" sideOffset={6} className="z-50 w-64 card p-1.5 text-ink shadow-float">
           <ul role="listbox" aria-label="Fund">
             {list.map((i) => (
               <li key={i.scheme_code}>
@@ -36,7 +36,7 @@ export function FundPicker({ code, list, onPick }: { code: number; list: Identit
                     role="option"
                     aria-selected={i.scheme_code === code}
                     onClick={() => onPick(i.scheme_code)}
-                    className="flex h-9 w-full items-center gap-2 rounded-[3px] px-2 text-left text-small hover:bg-paper"
+                    className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-small hover:bg-paper"
                   >
                     <FundDot colour={i.colour} />
                     {i.short_name}
@@ -89,7 +89,7 @@ export function QuestionInput({
   };
 
   return (
-    <form onSubmit={send} className="flex flex-col gap-2 rounded-[4px] border border-rule bg-sheet p-3 focus-within:border-ink-soft">
+    <form onSubmit={send} className="flex flex-col gap-2 card p-3 focus-within:border-ink-soft">
       <label htmlFor="question" className="sr-only">
         Your question
       </label>
@@ -117,7 +117,7 @@ export function QuestionInput({
           type="submit"
           disabled={disabled || !text.trim()}
           aria-label="Ask"
-          className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-9 items-center justify-center rounded-[3px] bg-ink text-sheet disabled:opacity-40`}
+          className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-9 items-center justify-center rounded-lg bg-ink text-sheet disabled:opacity-40`}
         >
           <ArrowUp size={18} strokeWidth={1.75} aria-hidden />
         </button>

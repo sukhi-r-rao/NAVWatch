@@ -22,11 +22,11 @@ function readPalette(): Palette {
   const s = getComputedStyle(document.documentElement);
   const v = (n: string, d: string) => s.getPropertyValue(n).trim() || d;
   return {
-    sheet: v("--sheet", "#FFFFFF"),
-    rule: v("--rule", "#C7D3E3"),
-    ruleFaint: v("--rule-faint", "#DDE4EE"),
-    ink: v("--ink", "#13243F"),
-    stamp: v("--stamp", "#5B3E99"),
+    sheet: v("--sheet", "#EEE9DF"),
+    rule: v("--rule", "#D8CFC0"),
+    ruleFaint: v("--rule-faint", "#E9E3D9"),
+    ink: v("--ink", "#242320"),
+    stamp: v("--stamp", "#B69B72"),
   };
 }
 
@@ -318,7 +318,7 @@ export default function LedgerRibbons({
       </Canvas>
       <div
         ref={label}
-        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-[3px] bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
+        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
         style={{ visibility: "hidden" }}
       >
         {active >= 0 ? ribbonLabel(funds[active]) : ""}

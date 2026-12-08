@@ -32,7 +32,7 @@ export function FundChart({ series, colour, dateRange, name }: { series: Day[]; 
           <table className="w-full border-collapse text-small">
             <caption className="sr-only">NAV by date for {name}</caption>
             <thead className="sticky top-0 bg-sheet">
-              <tr className="border-b border-ink">
+              <tr className="border-b border-rule">
                 <th scope="col" className="h-9 px-2 text-left font-medium text-ink-soft">Date</th>
                 <th scope="col" className="px-2 text-right font-medium text-ink-soft">NAV</th>
                 <th scope="col" className="px-2 text-right font-medium text-ink-soft">Change</th>

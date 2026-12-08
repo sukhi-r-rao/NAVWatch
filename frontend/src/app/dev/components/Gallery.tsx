@@ -196,7 +196,7 @@ export function Gallery() {
           </Section>
 
           <Section id="6.4" title="Scene A poster">
-            <div className="h-[360px] rounded-[4px] border border-rule">
+            <div className="h-[360px] rounded-2xl border border-rule">
               <LedgerRibbonsPoster funds={funds} />
             </div>
           </Section>

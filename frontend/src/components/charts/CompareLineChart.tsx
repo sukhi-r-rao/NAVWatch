@@ -36,7 +36,7 @@ export default function CompareLineChart({
           cursor={{ stroke: "var(--ink-soft)", strokeDasharray: "3 3" }}
           content={({ active, payload, label }) =>
             active && payload?.length ? (
-              <div className="rounded-[3px] bg-ink px-3 py-2 text-[12px] leading-5 text-sheet shadow-float">
+              <div className="rounded-lg bg-ink px-3 py-2 text-[12px] leading-5 text-sheet shadow-float">
                 <p className="font-bold">{label}</p>
                 {payload.map((p) => {
                   const code = Number(p.dataKey);

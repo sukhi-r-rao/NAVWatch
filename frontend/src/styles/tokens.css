@@ -1,31 +1,75 @@
-/* NAVWatch design tokens. Palette "Frost and slate" (dealt for a fintech product by the
-   design-taste skill): off-white ground, slate ink, one teal accent. Components use Tailwind names
-   such as bg-sheet and text-ink, never hex values. "stamp" is the accent's historical token name. */
-:root {
-  --paper: #F7F9FA;        /* page ground */
-  --sheet: #FFFFFF;        /* panels, tables */
-  --surface: #ECF0F2;      /* quiet fills: table heads, inputs, chips */
-  --ink: #1F3038;          /* text */
-  --ink-soft: #5D6B72;     /* secondary text */
-  --rule: #D3DBDF;         /* 1 px lines */
-  --rule-faint: #E5EAED;
-  --stamp: #0D7480;        /* the one accent (teal) */
-  --stamp-ink: #FFFFFF;    /* text on the accent */
-  --gain: #1A7148;
-  --loss: #B3372F;
-  --inv-bg: #1F3038; --inv-surface: #2C3C44; --inv-ink: #F7F9FA; --inv-muted: #A9B3B8;
-  --fund-151750: #2F5DA8; --fund-118955: #2A8A7F; --fund-118989: #C27C0E;
-  --fund-119016: #6B7A86; --fund-130503: #A8465A;
-  --shadow-float: 0 1px 2px rgba(31, 48, 56, 0.06), 0 8px 24px rgba(31, 48, 56, 0.10);
+/* NAVWatch design tokens, from the owner's palette board:
+     Warm Ivory #F5F1E9 (background), Obsidian #242320 (text, sidebar, strong elements),
+     Champagne #B69B72 (accents, buttons), Soft Taupe #D8CFC0 (surfaces), Stone #E9E3D9 (dividers);
+     status: success #6B8F71, retry #D4A85F, error #C96B6B, neutral #A8A49E.
+   The board's champagne, green and red are too light for small text on ivory, so text uses darker
+   shades of the same hues (all at least 4.5:1); the exact board colours fill buttons and dots.
+   "stamp" is the accent used for text and lines; "accent" is the champagne fill. */
+:root, [data-theme="day"] {
+  --paper: #F5F1E9;
+  --sheet: #EEE9DF;
+  --surface: #E4DCCF;
+  --ink: #242320;
+  --ink-soft: #57534A;
+  --rule: #D8CFC0;
+  --rule-faint: #E9E3D9;
+  --stamp: #6E572F;
+  --stamp-ink: #F5F1E9;
+  --accent: #B69B72;
+  --accent-ink: #242320;
+  --glow-2: #B69B72;
+  --gain: #3F6347;
+  --loss: #98403F;
+  --warn: #7D5A1C;
+  --success: #6B8F71; --retry: #D4A85F; --error: #C96B6B; --neutral: #A8A49E;
+  --inv-bg: #242320; --inv-surface: #312F2B; --inv-ink: #F5F1E9; --inv-muted: #B9B3A8;
+  --fund-151750: #557195; --fund-118955: #44796E; --fund-118989: #A06B2E;
+  --fund-119016: #7F7A71; --fund-130503: #9C566D;
+  --shadow-float: 0 1px 2px rgba(36, 35, 32, 0.06), 0 16px 40px rgba(36, 35, 32, 0.12);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   color-scheme: light;
 }
+/* The app's dark theme. */
 [data-theme="night"] {
-  --paper: #0F171B; --sheet: #152026; --surface: #1B2A31; --ink: #E4EBEE; --ink-soft: #97A5AC;
-  --rule: #2A3A42; --rule-faint: #20303A; --stamp: #4DB4BE; --stamp-ink: #0F171B;
-  --gain: #52C08C; --loss: #EE7B6E;
-  --inv-bg: #E4EBEE; --inv-surface: #CFD8DC; --inv-ink: #0F171B; --inv-muted: #4A5A62;
-  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --paper: #1B1A18;
+  --sheet: #242320;
+  --surface: #312F2B;
+  --ink: #F5F1E9;
+  --ink-soft: #B9B3A8;
+  --rule: #3C3A34;
+  --rule-faint: #31302B;
+  --stamp: #C9AE84;
+  --stamp-ink: #242320;
+  --accent: #B69B72;
+  --accent-ink: #242320;
+  --glow-2: #B69B72;
+  --gain: #95BC9C;
+  --loss: #E49696;
+  --warn: #E0BC7E;
+  --success: #6B8F71; --retry: #D4A85F; --error: #C96B6B; --neutral: #A8A49E;
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
+}
+/* A strong obsidian block inside either theme (sidebar, ticker, closing panel). */
+.obsidian {
+  --paper: #1B1A18;
+  --sheet: #242320;
+  --surface: #312F2B;
+  --ink: #F5F1E9;
+  --ink-soft: #B9B3A8;
+  --rule: #3C3A34;
+  --rule-faint: #31302B;
+  --stamp: #C9AE84;
+  --stamp-ink: #242320;
+  --accent: #B69B72;
+  --accent-ink: #242320;
+  --glow-2: #B69B72;
+  --gain: #95BC9C;
+  --loss: #E49696;
+  --warn: #E0BC7E;
+  --success: #6B8F71; --retry: #D4A85F; --error: #C96B6B; --neutral: #A8A49E;
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+  color: var(--ink);
 }
