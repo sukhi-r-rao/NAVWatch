@@ -60,6 +60,11 @@ def choose_intent(store: VectorStore, vector: list[float]) -> tuple[str, float]:
     return max(totals, key=totals.get), best
 
 
+def _closest_intent(store: VectorStore, vector: list[float]) -> str | None:
+    hits = store.search(INTENTS, vector, 1)
+    return hits[0].metadata["intent"] if hits else None
+
+
 def choose_funds(store: VectorStore, question: str, vector: list[float], selected_code: int) -> tuple[list[int], bool]:
     """(funds, explicit): alias words, "all funds" words, a fund knowledge chunk, else the UI fund."""
     named = qp.find_alias_funds(question)
@@ -101,11 +106,17 @@ def select(question: str, selected_code: int, store: VectorStore, embed: QueryEm
         return qp.ParsedQuery(qp.ADVICE, source="rule")
 
     vector = embed(question)                                # meaning, including the fund it names
-    intent, best = choose_intent(store, embed(qp.mask_funds(question)))  # question type, fund names masked
+    masked = embed(qp.mask_funds(question))                 # question type, fund names masked
+    intent, best = choose_intent(store, masked)
     kb = store.search(KNOWLEDGE, vector, 1)
     if qp.asks_about_holdings(question):
         intent = qp.KNOWLEDGE
     elif kb and kb[0].similarity >= KNOWLEDGE_INTENT_SIMILARITY and kb[0].similarity > best:
+        intent, best = qp.KNOWLEDGE, kb[0].similarity
+    elif (intent == qp.OFF_TOPIC and qp.is_definition_question(question) and kb
+          and kb[0].similarity >= config.KNOWLEDGE_MIN_SIMILARITY and _closest_intent(store, masked) == qp.KNOWLEDGE):
+        # "What is a growth option?": a definition question whose nearest examples are knowledge
+        # questions, with a knowledge paragraph above the 0.40 knowledge threshold.
         intent, best = qp.KNOWLEDGE, kb[0].similarity
     if intent in REFUSAL_INTENTS:
         return qp.ParsedQuery(intent, similarity=best)

@@ -87,6 +87,17 @@ def asks_about_holdings(text: str) -> bool:
     return bool(_ABOUT_HOLDINGS.search(normalise(text)))
 
 
+_DEFINITION = re.compile(
+    r"^\s*(?:what\s+(?:is|are)\s+(?:an?\s+|the\s+)?[a-z]"   # what is a growth option / what are units
+    r"|what\s+does\b[^?]*\bmean\b"                          # what does drawdown mean
+    r"|explain\b|define\b|meaning\s+of\b)")
+
+
+def is_definition_question(text: str) -> bool:
+    """"What is a growth option?", "What does X mean?", "Explain Y", "Define Z"."""
+    return bool(_DEFINITION.search(normalise(text)))
+
+
 def in_fund_order(codes) -> list[int]:
     wanted = set(codes)
     return [c for c in config.SCHEME_CODES if c in wanted]

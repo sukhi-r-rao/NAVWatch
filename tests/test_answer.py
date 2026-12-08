@@ -91,3 +91,24 @@ def test_real_data_answer_matches_a_hand_calculation(fixture_store):
     r = answer.answer("How has this fund's NAV changed this week?", MID, store=fixture_store)
     assert r.text.startswith("HDFC Mid Cap: NAV went down by -0.41% (-₹0.9610).")
     assert r.calculation[0].formula == "(233.5310 − 234.4920) ÷ 234.4920 × 100 = -0.4098%"
+
+
+@pytest.mark.parametrize("question", ["What is a growth option?", "What does growth option mean?",
+                                      "Explain growth option", "Define max drawdown"])
+def test_definition_questions_are_answered_from_the_glossary(fixture_store, question):
+    r = answer.answer(question, MID, store=fixture_store)
+    assert r.kind == qp.KNOWLEDGE and "Source: glossary.md" in r.text and not r.calculation
+
+
+@pytest.mark.parametrize("question", ["What is the weather today?", "What is the capital of France?",
+                                      "What is the price of gold?", "What is an expense ratio?"])
+def test_definition_shaped_off_topic_questions_are_still_refused(fixture_store, question):
+    assert answer.select(question, MID, fixture_store).kind == qp.OFF_TOPIC
+
+
+def test_definition_question_pattern():
+    assert qp.is_definition_question("What is a growth option?")
+    assert qp.is_definition_question("what does drawdown mean")
+    assert qp.is_definition_question("Explain volatility") and qp.is_definition_question("Define NAV")
+    assert not qp.is_definition_question("How did mid cap do this week?")
+    assert not qp.is_definition_question("Which days crossed 2%?")

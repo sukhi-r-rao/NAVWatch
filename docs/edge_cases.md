@@ -68,7 +68,7 @@ Test data in examples is the spec's section 17 dataset unless a real date is giv
 | Opinion words in replies ("good", "likely", …) | Rejected by the reply checker. | `guardrails.check_wording`; `test_guardrails.py` |
 | Reply with a number but no date range | The reply builder raises an error; it can never be shown. | `guardrails.ensure_date_range`; `test_guardrails.py` |
 
-Known limitation: "What is a growth option?" is currently refused as off-topic.
+Definition questions ("What is a growth option?", "Define max drawdown") whose closest examples are knowledge questions are answered from the knowledge base when a paragraph matches at 0.40 or more; definition-shaped off-topic questions ("What is the capital of France?") are still refused.
 
 ## 5. Storage and re-runs
 

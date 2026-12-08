@@ -60,7 +60,7 @@ Each phase was finished only when its tests passed.
 | 10 Frontend | Already built; small updates for knowledge answers pending | Manual |
 | 11 Deploy | Render + Vercel | Pending (needs the owner's accounts) |
 
-Total: **209 tests**, passing in 8 consecutive full runs.
+Total: **219 tests**; the full suite passed 8 consecutive runs after the ChromaDB fix.
 
 ## Decisions taken (and why)
 
@@ -108,8 +108,13 @@ The first run downloads the embedding model once (~80 MB, to `~/.cache/chroma/on
   in four. Waiting did not help; a fresh client always worked. `search()` now resets the cached clients
   and retries once, and every open store reconnects (`vectordb.reset_clients`). Measured: 0 failures in
   653 fresh databases (50 in 783 before); 8 of 8 full test runs pass.
-- 41 of 42 extra test phrasings are understood correctly; "What is a growth option?" is refused as off-topic.
+- All 42 extra test phrasings are understood correctly, including definition questions such as
+  "What is a growth option?".
+- Hosting: the API uses about 315 MB with the model loaded (Render free plan: 512 MB); the
+  embedding cache is capped at 2,048 texts so memory stays flat on a long-running server, and
+  the model downloads into the project during the Render build (`NAVWATCH_MODEL_DIR`).
 - Snapshot files and the website's API types were regenerated from ChromaDB; every endpoint was checked
   by hand on the running server (25–50 ms per request).
-- Not yet done: website tweaks for knowledge answers, README update for v2, deployment.
+- README rewritten for v2, including the one-page pipeline explanation.
+- Not yet done: website tweaks for knowledge answers, deployment.
 - Nothing from the v2 work has been committed or pushed yet.

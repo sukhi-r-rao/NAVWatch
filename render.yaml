@@ -1,21 +1,24 @@
-# Render Blueprint for the NAVWatch API (frontend spec 14.2).
-# New → Blueprint → pick this repository. The database is read from data/navwatch.db in the repo,
-# which the nightly GitHub Action updates; each push redeploys the API with the new data.
+# Render Blueprint for the NAVWatch API (v2 spec section 15; frontend spec 14.2).
+# New → Blueprint → pick this repository.
+# The API reads the vector database in data/chroma/, which the nightly GitHub Action updates and
+# commits; every push redeploys the API with the new data. The API itself never writes NAVs.
 services:
   - type: web
     name: navwatch-api
     runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt
+    plan: free                       # 512 MB RAM; the API uses about 315 MB with the model loaded
+    # Install, then download the embedding model (all-MiniLM-L6-v2, ONNX, ~80 MB) into the project
+    # folder during the build, so the first question doesn't wait for a download.
+    buildCommand: pip install -r requirements.txt && python -c "from navwatch.embedder import warm_up; warm_up()"
     startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.3
-      - key: NAVWATCH_READ_ONLY        # the hosted API never writes; GitHub Actions updates the data
+      - key: NAVWATCH_MODEL_DIR          # keep the model inside the project, where the build put it
+        value: .model
+      - key: NAVWATCH_READ_ONLY          # the hosted API never writes; GitHub Actions updates the data
         value: "1"
-      - key: NAVWATCH_FRONTEND_ORIGIN  # your Vercel URL(s), comma-separated, for CORS
-        sync: false
-      - key: ANTHROPIC_API_KEY         # optional: AI-assisted question understanding
+      - key: NAVWATCH_FRONTEND_ORIGIN    # your Vercel URL(s), comma-separated, for CORS
         sync: false

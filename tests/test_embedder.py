@@ -41,3 +41,14 @@ def test_matches_chromadbs_own_onnx_output():
     ours = np.array(embedder.embed_batch(texts))
     chroma = np.array(embedder._model()(texts))
     assert np.abs(ours - chroma).max() < 1e-5
+
+
+def test_cache_is_capped_so_a_long_running_server_does_not_grow(monkeypatch):
+    monkeypatch.setattr(embedder, "CACHE_LIMIT", 5)
+    monkeypatch.setattr(embedder, "_cache", embedder.OrderedDict())
+    first = embedder.embed(["keep me"])[0]
+    for i in range(10):
+        embedder.embed([f"distinct text {i}", "keep me"])   # "keep me" stays recently used
+    assert len(embedder._cache) == 5
+    assert "keep me" in embedder._cache and "distinct text 0" not in embedder._cache
+    assert np.allclose(embedder.embed(["keep me"])[0], first)

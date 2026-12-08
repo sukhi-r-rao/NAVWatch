@@ -10,6 +10,7 @@ change a NAV value.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from functools import lru_cache
 
 import numpy as np
@@ -21,11 +22,23 @@ log = config.get_logger("navwatch.embedder")
 
 @lru_cache(maxsize=1)
 def _model():
-    """Load the model once per process and reuse it."""
+    """Load the model once per process and reuse it, downloading it first if needed.
+
+    NAVWATCH_MODEL_DIR puts the model in a chosen folder (on Render: inside the project, so the
+    copy downloaded during the build is the one used at run time)."""
+    import os
+    from pathlib import Path
+
     from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
-    log.info("loading embedding model %s (ONNX)", config.EMBED_MODEL)
-    return ONNXMiniLM_L6_V2()
+    model = ONNXMiniLM_L6_V2()
+    if os.environ.get("NAVWATCH_MODEL_DIR"):
+        model.DOWNLOAD_PATH = Path(os.environ["NAVWATCH_MODEL_DIR"]) / model.MODEL_NAME
+    # We read the tokenizer and ONNX session directly (see _forward), which skips ChromaDB's
+    # own first-use download, so make sure the files are there.
+    model._download_model_if_not_exists()
+    log.info("loaded embedding model %s (ONNX) from %s", config.EMBED_MODEL, model.DOWNLOAD_PATH)
+    return model
 
 
 def _normalise(rows: np.ndarray) -> np.ndarray:
@@ -67,16 +80,28 @@ def embed_batch(texts: list[str]) -> list[list[float]]:
     return out
 
 
-# Same text → same vector, so each distinct text is embedded once per process.
-_cache: dict[str, list[float]] = {}
+# Same text → same vector, so recent texts are embedded once. The cache is capped: on a server
+# that runs for weeks, every distinct question would otherwise stay in memory forever.
+CACHE_LIMIT = 2048
+_cache: OrderedDict[str, list[float]] = OrderedDict()
 
 
 def embed(texts: list[str]) -> list[list[float]]:
-    """Embed texts (batch size 64, normalised, 384 numbers each). Repeated texts are cached."""
+    """Embed texts (batch size 64, normalised, 384 numbers each). Recently used texts are cached."""
     missing = [t for t in dict.fromkeys(texts) if t not in _cache]
-    if missing:
-        _cache.update(zip(missing, embed_batch(missing)))
-    return [list(_cache[t]) for t in texts]
+    fresh = dict(zip(missing, embed_batch(missing))) if missing else {}
+    out = []
+    for t in texts:
+        v = fresh.get(t)
+        if v is None:
+            v = _cache[t]
+            _cache.move_to_end(t)
+        else:
+            _cache[t] = v
+        out.append(list(v))
+    while len(_cache) > CACHE_LIMIT:
+        _cache.popitem(last=False)  # forget the least recently used text
+    return out
 
 
 def embed_query(text: str) -> list[float]:
