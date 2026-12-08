@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { snapshot } from "@/lib/snapshot";
 import { smooth } from "@/components/three/ledgerLayout";
@@ -8,6 +10,7 @@ export const contentType = "image/png";
 
 /** Open Graph image (spec 5.9): headline on the left, the 5 ribbons as 2D paths from the snapshot on the right. */
 export default function OpengraphImage() {
+  const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/logo.png")).toString("base64")}`;
   const W = 560, H = 420;
   const all = snapshot.funds.flatMap((f) => f.indexed_series.map((p) => Number(p.indexed)));
   const lo = Math.min(...all, 100), hi = Math.max(...all, 100);
@@ -27,8 +30,9 @@ export default function OpengraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#F5F1E9", color: "#242320", padding: 64 }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 520 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 30, fontWeight: 800 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo} width={52} height={52} alt="" />
             NAVWatch
-            <div style={{ width: 20, height: 20, border: "3px solid #B69B72", borderRadius: 5, transform: "rotate(-4deg)" }} />
           </div>
           <div style={{ fontSize: 60, lineHeight: 1.05, fontWeight: 800, letterSpacing: -1.8 }}>
             A passbook for five HDFC funds that fills itself in every night.

@@ -15,9 +15,9 @@ const LINKS = [
 
 export function Wordmark() {
   return (
-    <Link href="/" className="inline-flex items-center gap-1.5 rounded-md font-display text-[22px] leading-none font-bold">
+    <Link href="/" className="inline-flex items-center gap-2 rounded-md font-display text-[22px] leading-none font-bold">
+      <WordmarkStamp size={32} />
       NAVWatch
-      <WordmarkStamp size={14} />
     </Link>
   );
 }

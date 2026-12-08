@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "NAVWatch – Daily NAV tracker for five HDFC funds",
   description: LEAD,
-  icons: { icon: "/stamp.svg" },
 };
 
 export const viewport: Viewport = {

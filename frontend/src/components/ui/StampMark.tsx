@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 /** Status label: flat mono caps with a 1 px accent border (replaces the old tilted ink stamp). */
 export function StampMark({
   label = "Not answered",
@@ -20,12 +22,7 @@ export function StampMark({
   );
 }
 
-/** Wordmark mark (dealt: "arc"): a quarter arc over a baseline, in the accent. */
-export function WordmarkStamp({ size = 16 }: { size?: number }) {
-  return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 16 16">
-      <path d="M2 14 A12 12 0 0 1 14 2" fill="none" stroke="var(--stamp)" strokeWidth={2.5} strokeLinecap="square" />
-      <path d="M2 14 H14" stroke="var(--stamp)" strokeWidth={2.5} />
-    </svg>
-  );
+/** The NAVWatch logo (the owner's artwork, public/logo.png). Decorative: the name sits beside it. */
+export function WordmarkStamp({ size = 28 }: { size?: number }) {
+  return <Image src="/logo.png" alt="" aria-hidden width={size} height={size} className="shrink-0" priority />;
 }

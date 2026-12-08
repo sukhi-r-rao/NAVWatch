@@ -236,22 +236,23 @@ function BottomTabs() {
 
 /** App shell (spec 7.0): top bar, freshness line, server banner, footer, mobile bottom tabs. */
 export function AppShell({ children }: { children: ReactNode }) {
+  const chat = usePathname().startsWith("/app/ask");
   return (
     <CommandLayer>
-    <div className="flex min-h-screen flex-col bg-paper text-ink lg:pl-60">
+    <div className={`flex flex-col bg-paper text-ink lg:pl-60 ${chat ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
       <SideBar />
       <TopBar />
       <FreshnessLine />
       <ServerBanner />
-      <main id="main" className="min-h-[calc(100vh-56px)] flex-1 pb-8">
+      <main id="main" className={chat ? "min-h-0 flex-1 border-t border-rule pb-14 md:pb-0" : "min-h-[calc(100vh-56px)] flex-1 pb-8"}>
         {children}
       </main>
-      <footer className="border-t border-rule pb-16 md:pb-0">
+      {!chat && <footer className="border-t border-rule pb-16 md:pb-0">
         <div className="page-grid flex flex-col gap-1 py-6 text-small text-ink-soft sm:flex-row sm:gap-3">
           <Disclaimer className="text-small" />
           <p>Not investment advice.</p>
         </div>
-      </footer>
+      </footer>}
       <BottomTabs />
     </div>
     </CommandLayer>

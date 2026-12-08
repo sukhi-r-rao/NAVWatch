@@ -38,9 +38,9 @@ export function TurnAnswer({
   );
 }
 
-/** The user's question, set as a right-aligned ledger note. */
+/** The user's question, as a right-aligned bubble. */
 export function QuestionLine({ question }: { question: string }) {
   return (
-    <p className="self-end rounded-2xl bg-ink px-4 py-2.5 text-body text-sheet max-w-[85%] whitespace-pre-line break-words">{question}</p>
+    <p className="self-end max-w-[85%] rounded-3xl rounded-br-lg bg-surface px-4 py-2.5 text-body text-ink whitespace-pre-line break-words">{question}</p>
   );
 }

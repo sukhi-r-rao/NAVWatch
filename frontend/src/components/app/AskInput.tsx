@@ -89,7 +89,7 @@ export function QuestionInput({
   };
 
   return (
-    <form onSubmit={send} className="flex flex-col gap-2 card p-3 focus-within:border-ink-soft">
+    <form onSubmit={send} className="flex flex-col gap-2 rounded-3xl border border-rule bg-sheet p-3 shadow-float transition-colors focus-within:border-stamp">
       <label htmlFor="question" className="sr-only">
         Your question
       </label>
@@ -117,7 +117,7 @@ export function QuestionInput({
           type="submit"
           disabled={disabled || !text.trim()}
           aria-label="Ask"
-          className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-9 items-center justify-center rounded-lg bg-ink text-sheet disabled:opacity-40`}
+          className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-ink disabled:cursor-default disabled:opacity-40`}
         >
           <ArrowUp size={18} strokeWidth={1.75} aria-hidden />
         </button>
