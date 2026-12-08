@@ -1,0 +1,21 @@
+# Render Blueprint for the NAVWatch API (frontend spec 14.2).
+# New → Blueprint → pick this repository. The database is read from data/navwatch.db in the repo,
+# which the nightly GitHub Action updates; each push redeploys the API with the new data.
+services:
+  - type: web
+    name: navwatch-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+      - key: NAVWATCH_READ_ONLY        # the hosted API never writes; GitHub Actions updates the data
+        value: "1"
+      - key: NAVWATCH_FRONTEND_ORIGIN  # your Vercel URL(s), comma-separated, for CORS
+        sync: false
+      - key: ANTHROPIC_API_KEY         # optional: AI-assisted question understanding
+        sync: false

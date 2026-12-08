@@ -1,0 +1,20 @@
+/* NAVWatch design tokens (frontend spec section 3). Components use Tailwind names
+   such as bg-sheet and text-ink, never hex values. */
+:root {
+  --paper: #EEF1F5; --sheet: #FFFFFF; --ink: #13243F; --ink-soft: #4A5A73;
+  --rule: #C7D3E3; --stamp: #5B3E99; --gain: #16765A; --loss: #B03A2E;
+  --rule-faint: #DCE4EF;
+  --fund-151750: #2F5DA8; --fund-118955: #1F8A8A; --fund-118989: #C27C0E;
+  --fund-119016: #6B7A8F; --fund-130503: #A23B72;
+  --shadow-float: 0 12px 32px rgba(19, 36, 63, 0.18);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  color-scheme: light;
+}
+[data-theme="night"] {
+  --paper: #0E1A2E; --sheet: #15243B; --ink: #E6ECF4; --ink-soft: #9AAAC0;
+  --rule: #2A3D59; --stamp: #9C84D6; --gain: #45B08A; --loss: #E0705F;
+  --rule-faint: #22344E;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}

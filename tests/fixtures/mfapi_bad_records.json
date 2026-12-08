@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "fund_house": "HDFC Mutual Fund",
+  "scheme_type": "Open Ended Schemes",
+  "scheme_category": "Equity Scheme - Mid Cap Fund",
+  "scheme_code": 118989,
+  "scheme_name": "HDFC Mid Cap Fund - Direct Plan - Growth Option",
+  "isin_growth": null,
+  "isin_div_reinvestment": null
+ },
+ "data": [
+  {
+   "date": "31-02-2026",
+   "nav": "1.0"
+  },
+  {
+   "date": "05-12-2026",
+   "nav": "0"
+  },
+  {
+   "date": "04-12-2026",
+   "nav": "103.0000"
+  },
+  {
+   "date": "03-12-2026",
+   "nav": "103.2000"
+  },
+  {
+   "date": "02-12-2026",
+   "nav": "N.A."
+  },
+  {
+   "date": "02-12-2026",
+   "nav": "101.0000"
+  },
+  {
+   "date": "01-12-2026",
+   "nav": "101.4000"
+  },
+  {
+   "date": "30-11-2026",
+   "nav": "100.4000"
+  },
+  {
+   "date": "27-11-2026",
+   "nav": "100.0000"
+  },
+  {
+   "date": "26-11-2026",
+   "nav": "102.6000"
+  },
+  {
+   "date": "25-11-2026",
+   "nav": "102.6000"
+  },
+  {
+   "date": "24-11-2026",
+   "nav": "100.5000"
+  },
+  {
+   "date": "23-11-2026",
+   "nav": "101.0000"
+  },
+  {
+   "date": "20-11-2026",
+   "nav": "100.0000"
+  },
+  {
+   "date": "05-11-2026",
+   "nav": "98.0000"
+  },
+  {
+   "date": "06-11-2026",
+   "nav": "98.5000"
+  },
+  {
+   "date": "02-10-2026",
+   "nav": "95.0000"
+  },
+  {
+   "date": "04-12-2026",
+   "nav": "999.0"
+  }
+ ],
+ "status": "SUCCESS"
+}

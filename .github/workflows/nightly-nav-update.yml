@@ -1,0 +1,28 @@
+name: Nightly NAV update
+
+on:
+  schedule:
+    - cron: "0 18 * * *"    # 23:30 IST main run (GitHub cron is in UTC)
+    - cron: "30 3 * * *"    # 09:00 IST catch-up run
+  workflow_dispatch:         # allows a manual run from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"   # the version the test suite runs on
+      - run: pip install -r requirements.txt
+      - run: python -m navwatch.scheduler --run-now
+      - name: Commit updated database and snapshot
+        run: |
+          git config user.name "navwatch-bot"
+          git config user.email "navwatch-bot@users.noreply.github.com"
+          git add data/navwatch.db frontend/public/data/snapshot.json frontend/public/data/app-snapshot.json
+          git diff --staged --quiet || git commit -m "Nightly NAV update $(TZ=Asia/Kolkata date +%F)"
+          git push

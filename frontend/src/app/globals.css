@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Map tokens into Tailwind's theme: bg-paper, text-ink, border-rule, ... */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-rule-faint: var(--rule-faint);
+  --color-stamp: var(--stamp);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-fund-151750: var(--fund-151750);
+  --color-fund-118955: var(--fund-118955);
+  --color-fund-118989: var(--fund-118989);
+  --color-fund-119016: var(--fund-119016);
+  --color-fund-130503: var(--fund-130503);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --shadow-float: var(--shadow-float);
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --ease-standard: var(--ease-standard);
+  --ease-exit: var(--ease-exit);
+}
+
+/* Type scale (spec 3.2): desktop / mobile */
+@utility text-hero { font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: -0.03em;
+  @media (width >= 1024px) { font-size: 76px; line-height: 80px; } }
+@utility text-page-title { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em;
+  @media (width >= 1024px) { font-size: 49px; line-height: 56px; } }
+@utility text-section { font-size: 25px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em;
+  @media (width >= 1024px) { font-size: 31px; line-height: 38px; } }
+@utility text-figure { font-size: 31px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em;
+  @media (width >= 1024px) { font-size: 39px; line-height: 44px; } }
+@utility text-lead { font-size: 18px; line-height: 28px;
+  @media (width >= 1024px) { font-size: 20px; line-height: 31px; } }
+@utility text-body { font-size: 16px; line-height: 25px; }
+@utility text-small { font-size: 14px; line-height: 20px; }
+@utility text-caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
+@utility measure { max-width: 68ch; }
+@utility page-grid { width: 100%; max-width: calc(1200px + 2 * 20px); margin-inline: auto; padding-inline: 20px;
+  @media (width >= 1024px) { max-width: calc(1200px + 2 * 48px); padding-inline: 48px; } }
+
+html { background: var(--paper); scrollbar-gutter: stable; } /* no sideways jump when a page grows a scrollbar */
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
+
+/* Focus: 2 px stamp ring with 2 px offset (spec 9.1) */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+/* Ink writing for the newest NAV digits (spec 5.2): 60 ms per character */
+@keyframes ink-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ink-write { display: inline-block; clip-path: inset(0 100% 0 0); }
+.ink-write[data-play="true"] {
+  animation: ink-reveal var(--ink-duration, 900ms) steps(var(--ink-steps, 10), end) forwards;
+}
+
+/* Skeleton fill bar (spec 9.14) */
+@keyframes skeleton-fill { 0% { width: 40%; } 50% { width: 100%; } 100% { width: 40%; } }
+.skeleton-bar { animation: skeleton-fill 1.2s ease-in-out infinite; }
+
+/* Stamp landing (spec 5.7) */
+@keyframes stamp-land { from { transform: rotate(-6deg) scale(1.15); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+
+/* Ribbon draw-in for the SVG poster (spec 15.1) */
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+@keyframes dot-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes ring-out { from { opacity: 0.9; r: 5; } to { opacity: 0; r: 18; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  .ink-write { clip-path: none; }
+}
+
+/* Waking banner progress line: fills over 60 s (spec 7.7) */
+@keyframes waking-fill { from { width: 0; } to { width: 100%; } }
+
+/* Overlays (spec 10): palette and dialogs fade and scale from 0.98; drawers slide in. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes palette-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"] { animation: none !important; }
+}
+
+/* Touch targets (spec 11.2): on touch screens and phones every control gets an invisible hit area
+   of at least 44 × 44 px, centred on it, without changing how it looks. Elements positioned by
+   their own classes keep that positioning. */
+@media (pointer: coarse), (width < 640px) {
+  :where(a[href], button, summary, [role="slider"]):not(.absolute, .fixed, .sticky) { position: relative; }
+  :where(a[href], button, summary, [role="slider"])::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
+  }
+}

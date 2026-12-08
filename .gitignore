@@ -1,0 +1,18 @@
+# data/ is committed on purpose: data/navwatch.db is updated nightly by GitHub Actions.
+logs/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.next/
+.env.*
+!.env.example
+*.db-journal
+*.db-wal
+*.db-shm
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
