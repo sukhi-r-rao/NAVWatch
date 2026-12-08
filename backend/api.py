@@ -12,7 +12,7 @@ import os
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -25,9 +25,9 @@ from . import schemas
 
 log = config.get_logger("navwatch.api")
 
-ALLOWED_ORIGINS = ["http://localhost:3000"] + [
-    o.strip() for o in os.environ.get("NAVWATCH_FRONTEND_ORIGIN", "").split(",") if o.strip()
-]
+FRONTEND_ORIGINS = [o.strip() for o in os.environ.get("NAVWATCH_FRONTEND_ORIGIN", "").split(",") if o.strip()]
+ALLOWED_ORIGINS = ["http://localhost:3000"] + FRONTEND_ORIGINS
+WEBSITE_URL = FRONTEND_ORIGINS[0] if FRONTEND_ORIGINS else None  # where "/" sends visitors
 TOO_MANY = "Too many questions at once. Wait a minute and try again."
 
 limiter = Limiter(key_func=get_remote_address)
@@ -101,6 +101,14 @@ def check_fund(code: int) -> None:
 
 
 Threshold = Query(config.DEFAULT_THRESHOLD, ge=config.THRESHOLD_MIN, le=config.THRESHOLD_MAX)
+
+
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+def home():
+    """Opening the API's own address goes to the website."""
+    if WEBSITE_URL is None:
+        raise StarletteHTTPException(404)
+    return RedirectResponse(WEBSITE_URL)
 
 
 @app.get("/api/health", response_model=schemas.Health)

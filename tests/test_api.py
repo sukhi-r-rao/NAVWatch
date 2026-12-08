@@ -28,6 +28,16 @@ def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
 
 
+def test_the_root_address_opens_the_website(client, monkeypatch):
+    from backend import api
+
+    monkeypatch.setattr(api, "WEBSITE_URL", "https://example.test")
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "https://example.test"
+    monkeypatch.setattr(api, "WEBSITE_URL", None)
+    assert client.get("/", follow_redirects=False).status_code == 404
+
+
 def test_overview(client):
     r = client.get("/api/overview?threshold=1.0")
     assert r.status_code == 200
