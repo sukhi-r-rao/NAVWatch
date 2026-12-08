@@ -1,5 +1,7 @@
 name: Nightly NAV update
 
+# Flow A every night: Load → Clean → Chunk → Embed → ChromaDB, then commit data/chroma/.
+# Needs Settings → Actions → General → Workflow permissions: "Read and write permissions".
 on:
   schedule:
     - cron: "0 18 * * *"    # 23:30 IST main run (GitHub cron is in UTC)
@@ -9,6 +11,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: nightly-nav-update  # never two updates writing data/chroma at once
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -17,12 +22,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"   # the version the test suite runs on
+          cache: pip
+      - name: Cache the embedding model (all-MiniLM-L6-v2, ONNX)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/chroma/onnx_models
+          key: onnx-all-MiniLM-L6-v2
       - run: pip install -r requirements.txt
       - run: python -m navwatch.scheduler --run-now
-      - name: Commit updated database and snapshot
+      - name: Commit the vector database and snapshots
         run: |
           git config user.name "navwatch-bot"
           git config user.email "navwatch-bot@users.noreply.github.com"
-          git add data/navwatch.db frontend/public/data/snapshot.json frontend/public/data/app-snapshot.json
+          git add data/chroma frontend/public/data/snapshot.json frontend/public/data/app-snapshot.json
           git diff --staged --quiet || git commit -m "Nightly NAV update $(TZ=Asia/Kolkata date +%F)"
           git push

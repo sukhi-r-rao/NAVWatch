@@ -208,19 +208,25 @@ class CalcTable(BaseModel):
 class Calculation(BaseModel):
     fund: str
     entries: list[str]
+    formula: Optional[str]            # plain text with real values, e.g. "(231.5950 − 232.0140) ÷ 232.0140 × 100 = −0.1806%"
     formula_latex: Optional[str]
     rows: Optional[CalcTable]
 
 
 class AskResponse(BaseModel):
+    """The reply object of v2 section 11 (plus the fields the frontend already uses)."""
+
     question: str
     kind: Literal["answer", "refusal"]
-    question_type: str
+    # change | latest_nav | threshold | risk | compare | knowledge; null for refusals
+    question_type: Optional[Literal["change", "latest_nav", "threshold", "risk", "compare", "knowledge"]]
+    # empty | prediction | advice | off_topic | period_too_long | bad_threshold; null for answers
+    refusal_type: Optional[str]
     scheme_codes: list[int]
     blocks: list[AnswerBlock]
     calculation: list[Calculation]
     tables: list[CalcTable]
-    parser: Literal["rule", "ai"]
+    parser: Literal["rule", "embedding"]
     suggested_question: Optional[str]
     text: str
     disclaimer: str

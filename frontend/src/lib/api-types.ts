@@ -47,18 +47,21 @@ export interface AskRequest {
   threshold?: number;
 }
 /**
+ * The reply object of v2 section 11 (plus the fields the frontend already uses).
+ *
  * This interface was referenced by `_Root`'s JSON-Schema
  * via the `definition` "AskResponse".
  */
 export interface AskResponse {
   question: string;
   kind: "answer" | "refusal";
-  question_type: string;
+  question_type: ("change" | "latest_nav" | "threshold" | "risk" | "compare" | "knowledge") | null;
+  refusal_type: string | null;
   scheme_codes: number[];
   blocks: AnswerBlock[];
   calculation: Calculation[];
   tables: CalcTable[];
-  parser: "rule" | "ai";
+  parser: "rule" | "embedding";
   suggested_question: string | null;
   text: string;
   disclaimer: string;
@@ -70,6 +73,7 @@ export interface AskResponse {
 export interface Calculation {
   fund: string;
   entries: string[];
+  formula: string | null;
   formula_latex: string | null;
   rows: CalcTable | null;
 }

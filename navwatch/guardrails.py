@@ -61,9 +61,18 @@ def is_prediction_request(question: str) -> bool:
     return contains_any(question, PREDICTION_WORDS)
 
 
+# "What does HDFC Defence invest in?" describes a fund (v2 sections 2 and 8.4), it is not advice.
+_DESCRIBES_HOLDINGS = re.compile(r"\b(?:does|do|did)\b[^?]*\binvests?\s+in\b|\binvests\s+in\b")
+
+
 def is_advice_request(question: str) -> bool:
-    """True if the question asks for buy/sell/investment advice (always refused)."""
-    return contains_any(question, ADVICE_WORDS)
+    """True if the question asks for buy/sell/investment advice (always refused).
+
+    The word "invest" counts as advice except when the question asks what a fund invests in."""
+    t = normalise(question)
+    if _DESCRIBES_HOLDINGS.search(t):
+        return contains_any(t, [w for w in ADVICE_WORDS if w != "invest"])
+    return contains_any(t, ADVICE_WORDS)
 
 
 def add_disclaimer(text: str) -> str:

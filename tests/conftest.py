@@ -1,4 +1,4 @@
-"""Shared test fixtures. No test calls the internet or a real AI API."""
+"""Shared test fixtures. No test calls the internet. Embeddings use the locally cached ONNX model."""
 
 from __future__ import annotations
 
@@ -12,8 +12,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-
-from navwatch import db  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -51,14 +49,43 @@ def load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text())
 
 
-@pytest.fixture
-def conn(tmp_path):
-    c = db.connect(tmp_path / "test.db")
-    yield c
-    c.close()
+FIXTURE_TODAY = date(2026, 12, 7)
 
 
-@pytest.fixture(autouse=True)
-def no_ai_key(monkeypatch):
-    """Make sure AI mode is never on by accident in tests."""
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+def dataset_rows(text: str = DATASET_CSV) -> list[dict]:
+    """Section 17.1 as MFapi "data" rows (dd-mm-yyyy, newest first like the real API)."""
+    rows = [{"date": date.fromisoformat(d).strftime("%d-%m-%Y"), "nav": n} for d, n in (l.split(",") for l in text.split())]
+    return list(reversed(rows))
+
+
+def fixture_fetcher(code: int) -> dict:
+    """A loader replacement that returns the saved real response for a fund (no internet)."""
+    return load_fixture(f"{code}.json")
+
+
+@pytest.fixture(scope="session")
+def section17_store(tmp_path_factory):
+    """Read-only store: the section 17 dataset stored for all 5 funds, plus knowledge and intents."""
+    from datetime import datetime
+
+    from navwatch import cleaner, config, seed
+    from navwatch.vectordb import VectorStore
+
+    store = VectorStore(tmp_path_factory.mktemp("chroma17"))
+    seed.seed_reference(store)
+    run_at = datetime(2026, 12, 4, 23, 30, tzinfo=config.IST)
+    for code in config.SCHEME_CODES:
+        seed.store_records(store, code, cleaner.clean(dataset_rows(), code, date(2026, 12, 4)), run_at)
+        store.log_run(run_at, "seed", code, "ok", 11)
+    return store
+
+
+@pytest.fixture(scope="session")
+def fixture_store(tmp_path_factory):
+    """Read-only store seeded from the saved real responses (tests/fixtures/{code}.json)."""
+    from navwatch import seed
+    from navwatch.vectordb import VectorStore
+
+    store = VectorStore(tmp_path_factory.mktemp("chroma_real"))
+    seed.seed_all(store, FIXTURE_TODAY, fixture_fetcher)
+    return store

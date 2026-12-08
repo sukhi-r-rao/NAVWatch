@@ -2,13 +2,13 @@
 
 Every number is returned twice: an exact decimal string for logic/chart positions and a
 ready-to-show *_display string. The frontend never does arithmetic on NAVs or percentages.
-All maths is delegated to calculations.py and replies to responder.py.
+All maths is delegated to calculations.py and replies to answer.py / responder.py.
+NAVs are read from the vector database only by exact metadata filters (VectorStore.get_navs).
 """
 
 from __future__ import annotations
 
 import re
-import sqlite3
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta
@@ -16,8 +16,9 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Mapping, Sequence
 
 from . import calculations as calc
-from . import config, db, guardrails, responder
-from . import query_parser as qp
+from . import answer as answering
+from . import config, guardrails, responder
+from .vectordb import VectorStore
 
 Record = tuple[date, Decimal]
 fd = calc.fmt_date
@@ -89,10 +90,10 @@ def to_threshold(value) -> Decimal:
     return min(max(t, Decimal(str(config.THRESHOLD_MIN))), Decimal(str(config.THRESHOLD_MAX)))
 
 
-def identity(code: int, conn: sqlite3.Connection | None = None) -> dict:
+def identity(code: int, store: VectorStore | None = None) -> dict:
     """Fund identity block (code, names, category, colour, Groww URL)."""
     cfg = config.FUNDS_BY_CODE[code]
-    official = db.get_fund(conn, code)["official_name"] if conn is not None else cfg["short_name"]
+    official = cfg["official_name"]
     return {
         "scheme_code": code,
         "short_name": cfg["short_name"],
@@ -218,9 +219,9 @@ def window_series(recs: Sequence[Record], t: Decimal | None = None) -> list[dict
 # --------------------------------------------------------------------------- endpoints
 
 
-def load_navs(conn: sqlite3.Connection) -> dict[int, list[Record]]:
-    """All stored NAVs for the 5 funds."""
-    return {code: db.get_navs(conn, code) for code in config.SCHEME_CODES}
+def load_navs(store: VectorStore) -> dict[int, list[Record]]:
+    """All stored NAVs for the 5 funds (exact metadata reads, never similarity)."""
+    return {code: store.get_navs(code) for code in config.SCHEME_CODES}
 
 
 def as_of(navs: Mapping[int, Sequence[Record]]) -> date | None:
@@ -247,7 +248,7 @@ def snapshot_wording():
 def next_update_phrase(now: datetime | None = None) -> str:
     """When the next scheduled run is, from the current IST time: before 09:00 the catch-up run,
     before 23:30 tonight's main run, after that tomorrow's 09:00 catch-up."""
-    t = (now or db.now_ist()).strftime("%H:%M")
+    t = (now or config.now_ist()).strftime("%H:%M")
     if t < config.CATCHUP_RUN_TIME:
         return f"this morning at {config.CATCHUP_RUN_TIME} IST"
     if t < config.DAILY_RUN_TIME:
@@ -255,15 +256,14 @@ def next_update_phrase(now: datetime | None = None) -> str:
     return f"tomorrow at {config.CATCHUP_RUN_TIME} IST"
 
 
-def freshness(conn: sqlite3.Connection, navs: Mapping[int, Sequence[Record]]) -> dict:
+def freshness(store: VectorStore, navs: Mapping[int, Sequence[Record]]) -> dict:
     """Latest NAV date, when it was saved, and whether data is stale (> 4 days old)."""
     latest = as_of(navs)
     saved = None
     if latest:
-        row = conn.execute("SELECT MAX(fetched_at) FROM nav_history WHERE nav_date = ?", (latest.isoformat(),)).fetchone()
-        saved = row[0] if row else None
+        saved = store.saved_at(latest.isoformat())
     saved_dt = datetime.fromisoformat(saved) if saved else None
-    today = db.today_ist()
+    today = config.today_ist()
     stale = latest is None or (today - latest).days > config.STALE_DATA_DAYS
     return {
         "as_of": latest.isoformat() if latest else None,
@@ -279,10 +279,10 @@ def freshness(conn: sqlite3.Connection, navs: Mapping[int, Sequence[Record]]) ->
     }
 
 
-def overview(conn: sqlite3.Connection, threshold) -> dict:
+def overview(store: VectorStore, threshold) -> dict:
     """GET /api/overview."""
     t = to_threshold(threshold)
-    navs = load_navs(conn)
+    navs = load_navs(store)
     funds, moves, higher, crossings, with_30 = [], [], 0, 0, 0
     for code in config.SCHEME_CODES:
         recs = navs[code]
@@ -298,7 +298,7 @@ def overview(conn: sqlite3.Connection, threshold) -> dict:
                           "colour": config.FUND_COLOURS[code]})
         win = calc.window_records(recs)
         funds.append({
-            "identity": identity(code, conn),
+            "identity": identity(code, store),
             "latest": latest_out(recs),
             "changes": changes,
             "sparkline": [{"date": d.isoformat(), "nav": calc.fmt_exact(n)} for d, n in win],
@@ -311,7 +311,7 @@ def overview(conn: sqlite3.Connection, threshold) -> dict:
     summary = (f"{higher} of {with_30} funds are higher than 30 days ago. "
                f"{crossings} {day_word} crossed {threshold_display(t)} across all funds in the last 30 days.")
     return {
-        "freshness": freshness(conn, navs),
+        "freshness": freshness(store, navs),
         "threshold": str(t),
         "threshold_display": threshold_display(t),
         "summary_sentence": summary,
@@ -322,14 +322,14 @@ def overview(conn: sqlite3.Connection, threshold) -> dict:
     }
 
 
-def fund_detail(conn: sqlite3.Connection, code: int, period: int, threshold) -> dict:
+def fund_detail(store: VectorStore, code: int, period: int, threshold) -> dict:
     """GET /api/funds/{code}."""
     t = to_threshold(threshold)
-    recs = db.get_navs(conn, code)
+    recs = store.get_navs(code)
     win = calc.window_records(recs)
     return {
-        "identity": identity(code, conn),
-        "freshness": freshness(conn, {code: recs}),
+        "identity": identity(code, store),
+        "freshness": freshness(store, {code: recs}),
         "latest": latest_out(recs),
         "period": period,
         "change": safe_change(recs, period),
@@ -345,10 +345,10 @@ def fund_detail(conn: sqlite3.Connection, code: int, period: int, threshold) -> 
     }
 
 
-def compare(conn: sqlite3.Connection, threshold) -> dict:
+def compare(store: VectorStore, threshold) -> dict:
     """GET /api/compare: indexed series and the comparison table, in fund order."""
     t = to_threshold(threshold)
-    navs = load_navs(conn)
+    navs = load_navs(store)
     funds, table, notes, firsts, lasts = [], [], [], [], []
     for code in config.SCHEME_CODES:
         recs = navs[code]
@@ -360,7 +360,7 @@ def compare(conn: sqlite3.Connection, threshold) -> dict:
         else:
             notes.append(f"{config.FUNDS_BY_CODE[code]['short_name']} is left out: not enough data.")
         funds.append({
-            "identity": identity(code, conn),
+            "identity": identity(code, store),
             "included": enough,
             "points": [{"date": p.date.isoformat(), "date_display": fd(p.date), "indexed": str(p.indexed.quantize(Decimal("0.0001"))),
                         "indexed_display": calc.fmt_indexed(p.indexed), "nav_display": nav_display(p.nav)} for p in series] if enough else [],
@@ -368,7 +368,7 @@ def compare(conn: sqlite3.Connection, threshold) -> dict:
         })
         row = calc.compare_row(code, recs, t)
         table.append({
-            "identity": identity(code, conn),
+            "identity": identity(code, store),
             "latest_nav_display": nav_display(row.latest_nav) or "Not enough data",
             "latest_date_display": fd(row.latest_date) if row.latest_date else None,
             "change_7": change_out(row.change_7) if row.change_7 else None,
@@ -406,30 +406,30 @@ def ask_out(reply: responder.Reply, question: str) -> dict:
     return {
         "question": question,
         "kind": "refusal" if reply.refused else "answer",
-        "question_type": reply.kind,
+        "question_type": None if reply.refused else reply.kind,
+        "refusal_type": reply.kind if reply.refused else None,
         "scheme_codes": reply.scheme_codes,
         "blocks": [_block_out(b) for b in reply.blocks],
         "calculation": [{
             "fund": b.fund,
             "entries": [ui(line) for line in b.lines],
+            "formula": ui(b.formula) if b.formula else None,
             "formula_latex": b.formula_latex,
             "rows": {"title": b.table.title, "columns": b.table.columns,
                      "rows": [[ui(cell) for cell in row] for row in b.table.rows]} if b.table else None,
         } for b in reply.calculation],
         "tables": [{"title": ui(tb.title), "columns": tb.columns, "rows": [[ui(c) for c in row] for row in tb.rows]}
                    for tb in reply.tables],
-        "parser": "ai" if reply.parser == "ai" else "rule",
+        "parser": reply.parser,
         "suggested_question": SUGGESTED_QUESTION if reply.refused else None,
         "text": reply.text,
         "disclaimer": config.DISCLAIMER,
     }
 
 
-def ask(conn: sqlite3.Connection, question: str, selected_code: int, threshold=config.DEFAULT_THRESHOLD,
-        use_ai: bool | None = None, ai_call=None) -> dict:
-    """Answer one question with the main-spec parser, calculations and templates."""
-    reply = responder.answer_question(question, selected_code, load_navs(conn), to_threshold(threshold),
-                                      use_ai=use_ai, ai_call=ai_call)
+def ask(store: VectorStore, question: str, selected_code: int, threshold=config.DEFAULT_THRESHOLD) -> dict:
+    """POST /api/ask: Flow B (answer.py) – guardrails, embedding selection, exact reads, templates."""
+    reply = answering.answer(question, selected_code, to_threshold(threshold), store=store)
     return ask_out(reply, question)
 
 
@@ -459,9 +459,9 @@ def _fund_status(row: dict) -> str:
     return f"Failed: {reason}"
 
 
-def status(conn: sqlite3.Connection) -> dict:
+def status(store: VectorStore) -> dict:
     """GET /api/status: last 14 runs grouped by run, next runs and modes."""
-    rows = [dict(r) for r in conn.execute("SELECT * FROM fetch_log ORDER BY id DESC LIMIT 400").fetchall()]
+    rows = store.run_entries()[:400]  # the run_log collection, newest first
     runs: dict[str, list[dict]] = {}
     for r in rows:
         runs.setdefault(r["run_at"], []).append(r)
@@ -482,10 +482,10 @@ def status(conn: sqlite3.Connection) -> dict:
     return {
         "runs": out,
         "next_runs": f"Next runs: {config.DAILY_RUN_TIME} and {config.CATCHUP_RUN_TIME} IST",
-        "ai_mode": "AI-assisted" if config.ai_mode_active() else "rule-based",
-        "ai_mode_display": "Question understanding: " + ("AI-assisted" if config.ai_mode_active() else "rule-based"),
+        "ai_mode": "embedding",
+        "ai_mode_display": "Question understanding: rule checks, then embedding similarity search (all-MiniLM-L6-v2)",
         "data_source": "Data source: AMFI via MFapi.in",
-        "freshness": freshness(conn, load_navs(conn)),
+        "freshness": freshness(store, load_navs(store)),
     }
 
 
@@ -522,10 +522,10 @@ REFUSAL_EXAMPLES = [
 ]
 
 
-def _snapshot(conn: sqlite3.Connection) -> dict:
+def _snapshot(store: VectorStore) -> dict:
     """Everything the landing page needs, precomputed nightly (frontend spec section 12)."""
-    navs = load_navs(conn)
-    fresh = freshness(conn, navs)
+    navs = load_navs(store)
+    fresh = freshness(store, navs)
     funds = []
     for code in config.SCHEME_CODES:
         recs = navs[code]
@@ -533,7 +533,7 @@ def _snapshot(conn: sqlite3.Connection) -> dict:
         c1, c30 = safe_change(recs, 1), safe_change(recs, 30)
         series = calc.indexed_series(recs)
         funds.append({
-            **identity(code, conn),
+            **identity(code, store),
             "latest": {**(latest_out(recs) or {}), "change_display": c1["pct_display"] if c1 else None,
                        "direction": c1["direction"] if c1 else "flat"},
             "change_30": c30,
@@ -543,44 +543,44 @@ def _snapshot(conn: sqlite3.Connection) -> dict:
             "threshold_lookup": threshold_lookup(recs),
             "date_range": date_range_display(win[0][0], win[-1][0]) if win else None,
         })
-    cmp = compare(conn, config.DEFAULT_THRESHOLD)
+    cmp = compare(store, config.DEFAULT_THRESHOLD)
     return {
-        "generated_at": db.now_ist().isoformat(timespec="seconds"),
+        "generated_at": config.now_ist().isoformat(timespec="seconds"),
         "as_of": fresh["as_of"],
         "freshness": fresh,
         "funds": funds,
         "compare": {"date_range": cmp["date_range"], "first_date_display": cmp["first_date_display"],
                     "caption": cmp["caption"], "funds": [{"scheme_code": f["identity"]["scheme_code"], "points": f["points"],
                                                           "change_30_display": f["change_30_display"]} for f in cmp["funds"]]},
-        "examples": [ask_out(responder.answer_question(q, code, navs, use_ai=False), q) for q, code in EXAMPLES],
-        "refusals": [ask_out(responder.answer_question(q, code, navs, use_ai=False), q) for q, code in REFUSAL_EXAMPLES],
+        "examples": [ask_out(answering.answer(q, code, store=store), q) for q, code in EXAMPLES],
+        "refusals": [ask_out(answering.answer(q, code, store=store), q) for q, code in REFUSAL_EXAMPLES],
         "disclaimer": config.DISCLAIMER,
     }
 
 
-def _app_snapshot(conn: sqlite3.Connection) -> dict:
+def _app_snapshot(store: VectorStore) -> dict:
     """The app pages' API responses at the default threshold, for when the server is asleep (frontend spec 7.7).
 
     Fetched by the browser only while the API is waking or unreachable, so it never weighs on the landing page.
     """
     t = config.DEFAULT_THRESHOLD
     return {
-        "generated_at": db.now_ist().isoformat(timespec="seconds"),
+        "generated_at": config.now_ist().isoformat(timespec="seconds"),
         "threshold": str(t),
-        "overview": overview(conn, t),
-        "funds": {str(code): fund_detail(conn, code, 7, t) for code in config.SCHEME_CODES},
-        "compare": compare(conn, t),
-        "status": status(conn),
+        "overview": overview(store, t),
+        "funds": {str(code): fund_detail(store, code, 7, t) for code in config.SCHEME_CODES},
+        "compare": compare(store, t),
+        "status": status(store),
     }
 
 
-def snapshot(conn: sqlite3.Connection) -> dict:
+def snapshot(store: VectorStore) -> dict:
     """Everything the landing page needs (see _snapshot), with snapshot-safe freshness wording."""
     with snapshot_wording():
-        return _snapshot(conn)
+        return _snapshot(store)
 
 
-def app_snapshot(conn: sqlite3.Connection) -> dict:
+def app_snapshot(store: VectorStore) -> dict:
     """The app pages' fallback responses (see _app_snapshot), with snapshot-safe freshness wording."""
     with snapshot_wording():
-        return _app_snapshot(conn)
+        return _app_snapshot(store)

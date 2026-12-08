@@ -1,13 +1,18 @@
 # NAVWatch backend (Python 3.14; CI, the nightly job and Render all use 3.14)
+# Pipeline: Load → Clean → Chunk → Embed → ChromaDB (v2 spec). No SQL database.
 requests>=2.31
+pandas>=2.1
+chromadb>=0.5          # vector database; also ships all-MiniLM-L6-v2 as an ONNX model (no PyTorch)
+onnxruntime>=1.17      # runs the embedding model
+numpy>=1.26
 apscheduler>=3.10,<4
-anthropic>=0.40
 python-dotenv>=1.0
 tzdata>=2024.1
-fastapi>=0.115
-uvicorn[standard]>=0.30
+fastapi>=0.110
+uvicorn[standard]>=0.29
 slowapi>=0.1.9
 pydantic>=2.7
-pydantic-to-typescript>=2.0
-httpx>=0.27
 pytest>=8.0
+httpx>=0.27
+# dev only: regenerate frontend/src/lib/api-types.ts from the Pydantic models
+pydantic-to-typescript>=2.0

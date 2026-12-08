@@ -11,11 +11,11 @@ import io
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
-from typing import Callable, Mapping, Sequence
+from typing import Mapping, Sequence
 
 from . import calculations as calc
 from . import config, guardrails
-from . import query_parser as qp
+from . import questions as qp
 
 Record = tuple[date, Decimal]
 fd, fp, fn, fr, fx = calc.fmt_date, calc.fmt_pct, calc.fmt_nav, calc.fmt_rupee_change, calc.fmt_exact
@@ -40,6 +40,7 @@ class CalcBlock:
     lines: list[str]
     table: Table | None = None
     formula_latex: str | None = None
+    formula: str | None = None  # the same formula as plain text with real values (v2 section 11)
 
 
 @dataclass
@@ -76,6 +77,16 @@ class Reply:
 def short(code: int) -> str:
     """Short display name of a fund."""
     return config.FUNDS_BY_CODE[code]["short_name"]
+
+
+def q4(value: Decimal) -> str:
+    """A NAV with 4 decimals and no ₹, for formulas: 231.5950."""
+    return f"{value.quantize(Decimal('0.0001'), rounding='ROUND_HALF_UP'):,.4f}"
+
+
+def change_formula(end: Decimal, start: Decimal, pct: Decimal) -> str:
+    """(231.5950 − 232.0140) ÷ 232.0140 × 100 = −0.1806%"""
+    return f"({q4(end)} − {q4(start)}) ÷ {q4(start)} × 100 = {pct4(pct)}"
 
 
 def pct4(value: Decimal) -> str:
@@ -131,7 +142,8 @@ def change_block(code: int, recs: Sequence[Record], n: int) -> tuple[str, CalcBl
         f"End record: {fd(r.end_date)}, NAV {fx(r.end_nav)}",
         f"Change = {fx(r.end_nav)} − {fx(r.start_nav)} = {fx(r.change)}",
         f"Change % = ({fx(r.end_nav)} − {fx(r.start_nav)}) ÷ {fx(r.start_nav)} × 100 = {pct4(r.pct)}",
-    ], formula_latex=change_latex(r.end_nav, r.start_nav, r.pct))
+    ], formula_latex=change_latex(r.end_nav, r.start_nav, r.pct),
+        formula=change_formula(r.end_nav, r.start_nav, r.pct))
     return "\n".join(lines), block
 
 
@@ -178,7 +190,8 @@ def threshold_block(code: int, recs: Sequence[Record], t: Decimal) -> tuple[str,
     ], Table("Daily changes used", DAILY_COLUMNS + ["Crossed"],
              [daily_row(c) + ["Yes" if abs(c.pct) >= r.threshold else "No"] for c in reversed(r.considered)]),
         formula_latex=(r"\left|\frac{\mathrm{NAV}_i - \mathrm{NAV}_{i-1}}{\mathrm{NAV}_{i-1}} \times 100\right| "
-                       rf"\geq {r.threshold}"))
+                       rf"\geq {r.threshold}"),
+        formula=f"|(NAV − previous NAV) ÷ previous NAV × 100| ≥ {r.threshold}%: {r.k} of {r.m} days crossed")
     return text, block, table
 
 
@@ -195,13 +208,11 @@ def risk_block(code: int, recs: Sequence[Record]) -> tuple[str, CalcBlock | None
         dd = f"{fp(r.max_drawdown)} ({fd(r.peak_date)} → {fd(r.trough_date)})"
     else:
         dd = fp(r.max_drawdown)
-    text = "\n".join([
-        f"{short(code)}, past 30 days:",
-        f"Volatility {vol} · Max drawdown {dd}",
-        f"Best day {fp(r.best.pct)} on {fd(r.best.date)} · Worst day {fp(r.worst.pct)} on {fd(r.worst.date)}",
-        f"{r.up} up · {r.down} down · {r.flat} flat days",
-        f"Date range: {fd(r.first_date)} – {fd(r.end_date)}",
-    ])
+    # Fixed text (v2 section 13), word for word.
+    text = (f"{short(code)}, past 30 days: volatility {vol}. Max drawdown {dd}. "
+            f"Best day {fp(r.best.pct)} on {fd(r.best.date)}, worst day {fp(r.worst.pct)} on {fd(r.worst.date)}. "
+            f"{r.up} up, {r.down} down, {r.flat} flat days.\n"
+            f"Date range: {fd(r.first_date)} – {fd(r.end_date)}")
     lines = [f"Fund: {short(code)} (scheme {code})",
              f"Window: {fd(r.first_date)} – {fd(r.end_date)}; n = {len(r.changes)} daily changes"]
     if r.volatility is not None:
@@ -221,7 +232,9 @@ def risk_block(code: int, recs: Sequence[Record]) -> tuple[str, CalcBlock | None
     if r.volatility is not None:
         latex = (rf"\sqrt{{\frac{{\sum_{{i=1}}^{{{len(r.changes)}}} (x_i - \bar{{x}})^2}}{{{len(r.changes)} - 1}}}}"
                  rf" = {pct4(r.volatility).replace('%', '')}\%")
-    return text, CalcBlock(short(code), lines, table, latex)
+    formula = (f"volatility = √( Σ(xᵢ − x̄)² ÷ (n − 1) ), n = {len(r.changes)} → {pct4(r.volatility)}"
+               if r.volatility is not None else None)
+    return text, CalcBlock(short(code), lines, table, latex, formula)
 
 
 def compare_text(codes: Sequence[int], navs: Mapping[int, Sequence[Record]], n: int) -> tuple[str, list[CalcBlock]]:
@@ -243,8 +256,9 @@ def compare_text(codes: Sequence[int], navs: Mapping[int, Sequence[Record]], n: 
             f"Start record: {fd(r.start_date)}, NAV {fx(r.start_nav)}" + (" (partial)" if r.partial else ""),
             f"End record: {fd(r.end_date)}, NAV {fx(r.end_nav)}",
             f"Change % = ({fx(r.end_nav)} − {fx(r.start_nav)}) ÷ {fx(r.start_nav)} × 100 = {pct4(r.pct)}",
-        ], formula_latex=change_latex(r.end_nav, r.start_nav, r.pct)))
-    lines = [" | ".join(parts)]
+        ], formula_latex=change_latex(r.end_nav, r.start_nav, r.pct),
+            formula=change_formula(r.end_nav, r.start_nav, r.pct)))
+    lines = list(parts)  # one line per fund, in the fixed fund order (never ranked)
     if results:
         if len({r.end_date for r in results}) > 1 or len({r.start_date for r in results}) > 1:
             lines.append("Note: latest NAV dates differ between funds; each fund uses its own dates.")
@@ -306,14 +320,6 @@ def build_reply(parsed: qp.ParsedQuery, navs: Mapping[int, Sequence[Record]], si
     body = "\n\n".join(texts)
     return Reply(guardrails.finalise_reply(body), parsed.kind, list(codes), tables, blocks, parsed.source,
                  text_blocks)
-
-
-def answer_question(question: str, selected_code: int, navs: Mapping[int, Sequence[Record]],
-                    sidebar_threshold=config.DEFAULT_THRESHOLD, use_ai: bool | None = None,
-                    ai_call: Callable[[str], str] | None = None) -> Reply:
-    """Parse a question (rules or AI labels) and build the templated reply."""
-    parsed = qp.parse_question(question, selected_code, use_ai=use_ai, ai_call=ai_call)
-    return build_reply(parsed, navs, sidebar_threshold)
 
 
 def fund_csv(records: Sequence[Record]) -> str:

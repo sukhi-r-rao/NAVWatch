@@ -133,3 +133,29 @@ def test_worked_example():
 def test_no_float_used(records):
     r = calc.change_over_period(records, 7)
     assert isinstance(r.pct, Decimal) and isinstance(r.change, Decimal)
+
+
+def test_section_17_values_from_records_read_out_of_the_vector_db(tmp_path):
+    """v2 section 12: calculations take their input from get_daily_records() (exact metadata reads)."""
+    from datetime import datetime
+
+    from navwatch import cleaner, config, seed
+    from navwatch.vectordb import VectorStore
+    from tests.conftest import DATASET_CSV
+
+    rows = [{"date": date.fromisoformat(d).strftime("%d-%m-%Y"), "nav": n} for d, n in (l.split(",") for l in DATASET_CSV.split())]
+    store = VectorStore(tmp_path / "chroma")
+    seed.store_records(store, 118989, cleaner.clean(rows, 118989, date(2026, 12, 4)), datetime(2026, 12, 4, 23, 30, tzinfo=config.IST))
+    recs = [(r["date"], r["nav"]) for r in store.get_daily_records(118989, 20261101, 20261204)]
+
+    assert calc.end_date(recs) == date(2026, 12, 4)
+    one = calc.change_over_period(recs, 1)
+    assert (calc.fmt_rupee_change(one.change), calc.fmt_pct(one.pct)) == ("-₹0.2000", "-0.19%")
+    seven = calc.change_over_period(recs, 7)
+    assert seven.start_date == date(2026, 11, 27) and calc.fmt_pct(seven.pct) == "+3.00%" and not seven.partial
+    assert calc.change_over_period(recs, 30).partial
+    assert sorted(c.date for c in calc.threshold_days(recs, "1.0").crossed) == [date(2026, 11, 23), date(2026, 11, 25), date(2026, 11, 27), date(2026, 12, 3)]
+    risk = calc.risk_metrics(recs)
+    assert calc.fmt_pct(risk.volatility, signed=False) == "1.38%" and calc.fmt_pct(risk.max_drawdown) == "-2.53%"
+    assert (risk.up, risk.down, risk.flat) == (5, 4, 1)
+    assert calc.fmt_indexed(calc.indexed_series(recs)[-1].indexed) == "103.00"

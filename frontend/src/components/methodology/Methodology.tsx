@@ -118,7 +118,7 @@ function Toc() {
   );
 }
 
-const GUARDRAILS: { code: string; rule: string; how: string; refusal?: AskResponse["question_type"] }[] = [
+const GUARDRAILS: { code: string; rule: string; how: string; refusal?: string }[] = [
   { code: "G1", rule: "Every change is calculated in code.", how: "Exact decimal arithmetic on the saved NAVs; answers are built from fixed sentence templates." },
   { code: "G2", rule: "Every figure shows its date range.", how: "An answer with a NAV or percentage and no date range is rejected before it is shown." },
   { code: "G3", rule: "It never predicts.", how: "Questions about the future are refused first. There is no forecasting, trend-line or moving-average code.", refusal: "prediction" },
@@ -131,7 +131,7 @@ const GUARDRAILS: { code: string; rule: string; how: string; refusal?: AskRespon
 export function Methodology({ initial, formulas }: { initial: Snapshot; formulas: Record<FormulaKey, string> }) {
   const s = useLiveSnapshot(initial);
   const ex = (t: string) => s.examples.find((e) => e.question_type === t);
-  const refusal = (t: string) => s.refusals.find((r) => r.question_type === t);
+  const refusal = (t: string) => s.refusals.find((r) => r.refusal_type === t);
   const advice = refusal("advice");
 
   return (

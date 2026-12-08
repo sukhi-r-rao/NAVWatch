@@ -12,5 +12,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"   # same as the nightly job and Render
+          cache: pip
+      - name: Cache the embedding model (all-MiniLM-L6-v2, ONNX)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/chroma/onnx_models
+          key: onnx-all-MiniLM-L6-v2
       - run: pip install -r requirements.txt
+      # Download the model here (once, then cached) so that no test needs the internet.
+      - run: python -c "from navwatch.embedder import warm_up; warm_up()"
       - run: pytest -q

@@ -1,4 +1,4 @@
-"""Write frontend/public/data/snapshot.json for the landing page (frontend spec section 12).
+"""Write frontend/public/data/snapshot.json (landing page) and app-snapshot.json from the vector database.
 
 Run nightly after the update job: `python -m navwatch.export_snapshot`.
 """
@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import config, db, views
+from . import config, views
+from .vectordb import VectorStore, get_store
 
 SNAPSHOT_PATH = config.PROJECT_ROOT / "frontend" / "public" / "data" / "snapshot.json"
 APP_SNAPSHOT_PATH = SNAPSHOT_PATH.with_name("app-snapshot.json")
@@ -26,16 +27,11 @@ def _write(path: Path, data: dict, limit: int) -> Path:
     return path
 
 
-def export(path: Path = SNAPSHOT_PATH, conn=None, app_path: Path | None = None) -> Path:
+def export(path: Path = SNAPSHOT_PATH, store: VectorStore | None = None, app_path: Path | None = None) -> Path:
     """Write the landing snapshot (< 250 KB, bundled) and the app fallback snapshot (fetched only when needed)."""
-    own = conn is None
-    conn = conn or db.connect()
-    try:
-        data = views.snapshot(conn)
-        app = views.app_snapshot(conn)
-    finally:
-        if own:
-            conn.close()
+    store = store or get_store()
+    data = views.snapshot(store)
+    app = views.app_snapshot(store)
     _write(app_path or path.with_name("app-snapshot.json"), app, APP_MAX_BYTES)
     return _write(path, data, MAX_BYTES)
 

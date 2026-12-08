@@ -1,64 +1,60 @@
-"""Daily update job (section 8).
+"""Daily update job (v2 section 14): Flow A for new dates only.
 
-`python -m navwatch.scheduler`          runs APScheduler (23:30 and 09:00 IST) until Ctrl+C.
-`python -m navwatch.scheduler --run-now` runs the job once (used by GitHub Actions too).
+`python -m navwatch.scheduler`           runs APScheduler (23:30 and 09:00 IST) until Ctrl+C.
+`python -m navwatch.scheduler --run-now`  runs the job once (used by GitHub Actions too).
+
+For each fund, in fixed order: latest stored date → Load → Clean ("daily": only dates after it) →
+Chunk the new days and rebuild every week that got a new day → Embed → Upsert → log_run.
 """
 
 from __future__ import annotations
 
 import argparse
-import sqlite3
 from datetime import date, datetime
-from typing import Callable
 
-from . import config, db
-from .api_client import ApiError, SchemeData, fetch_scheme
-from .seed import FundRunResult, seed_fund
+from . import cleaner, config, loader
+from .seed import Fetcher, FundRunResult, seed_fund, seed_missing, store_records
+from .vectordb import VectorStore, get_store
 
 log = config.get_logger("navwatch.scheduler")
 
 
-def update_fund(conn: sqlite3.Connection, scheme_code: int, today: date,
-                fetcher: Callable[[int], SchemeData] = fetch_scheme, run_at: datetime | None = None) -> FundRunResult:
-    """Add every NAV after the last stored date (up to today) for one fund."""
-    run_at = run_at or db.now_ist()
-    last_date = db.get_last_date(conn, scheme_code)
-    if last_date is None:
-        return seed_fund(conn, scheme_code, today, fetcher, run_at)
+def update_fund(store: VectorStore, scheme_code: int, today: date, fetcher: Fetcher = loader.fetch_fund,
+                run_at: datetime | None = None) -> FundRunResult:
+    """Add every NAV after the latest stored date (up to today) for one fund."""
+    run_at = run_at or config.now_ist()
+    latest = store.latest_record(scheme_code)
+    if latest is None:  # 1. nothing stored yet: run the seed for this fund and stop
+        return seed_fund(store, scheme_code, today, fetcher, run_at)
     try:
-        data = fetcher(scheme_code)
-    except ApiError as exc:
+        raw = fetcher(scheme_code)                                                   # 2. Load
+        new = cleaner.clean(raw["data"], scheme_code, today, cleaner.DAILY, previous=latest)  # 3. Clean
+        if not new:                                                                  # 4. weekend / holiday
+            store.log_run(run_at, "daily", scheme_code, "no_new_data", 0)
+            log.info("daily fund %s: no new NAV", scheme_code)
+            return FundRunResult(scheme_code, "no_new_data")
+        added = store_records(store, scheme_code, new, run_at)                       # 5–6. Chunk, Embed, Upsert
+    except loader.LoadError as exc:
         log.error("daily fund %s: %s", scheme_code, exc)
-        db.log_fetch(conn, "daily", scheme_code, "error", 0, str(exc), run_at)
+        store.log_run(run_at, "daily", scheme_code, "error", 0, str(exc))
         return FundRunResult(scheme_code, "error", message=str(exc))
-    except Exception as exc:
+    except Exception as exc:  # one fund failing never stops the others
         log.exception("daily fund %s: unexpected error", scheme_code)
-        db.log_fetch(conn, "daily", scheme_code, "error", 0, f"unexpected: {exc}", run_at)
+        store.log_run(run_at, "daily", scheme_code, "error", 0, f"unexpected: {exc}")
         return FundRunResult(scheme_code, "error", message=str(exc))
-
-    db.upsert_fund(conn, scheme_code, data.scheme_name, data.fund_house)
-    new = [(d, n) for d, n in data.records if last_date < d <= today]
-    added = db.insert_navs(conn, scheme_code, new)
-    status = "ok" if added else "no_new_data"
-    db.log_fetch(conn, "daily", scheme_code, status, added, None, run_at)
-    log.info("daily fund %s: %s, %d rows added", scheme_code, status, added)
-    return FundRunResult(scheme_code, status, added,
-                         first_date=new[0][0] if new else None, last_date=new[-1][0] if new else None)
+    store.log_run(run_at, "daily", scheme_code, "ok", added)                         # 7. log_run
+    log.info("daily fund %s: %d rows added", scheme_code, added)
+    return FundRunResult(scheme_code, "ok", added, first_date=new[0].date, last_date=new[-1].date)
 
 
-def run_daily_job(conn: sqlite3.Connection | None = None, today: date | None = None,
-                  fetcher: Callable[[int], SchemeData] = fetch_scheme) -> list[FundRunResult]:
+def run_daily_job(store: VectorStore | None = None, today: date | None = None,
+                  fetcher: Fetcher = loader.fetch_fund, run_at: datetime | None = None) -> list[FundRunResult]:
     """Run the nightly update for all 5 funds; returns one result per fund."""
-    own = conn is None
-    conn = conn or db.connect()
-    today = today or db.today_ist()
-    run_at = db.now_ist()  # one timestamp groups this run's fetch_log rows
+    store = store or get_store()
+    today = today or config.today_ist()
+    run_at = run_at or config.now_ist()  # one timestamp groups this run's run_log entries
     log.info("daily job started for %s", today.isoformat())
-    try:
-        return [update_fund(conn, f["scheme_code"], today, fetcher, run_at) for f in config.FUNDS]
-    finally:
-        if own:
-            conn.close()
+    return [update_fund(store, f["scheme_code"], today, fetcher, run_at) for f in config.FUNDS]
 
 
 def export_snapshots() -> None:
@@ -112,19 +108,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--run-now", action="store_true", help="run the update job once and exit")
     args = parser.parse_args(argv)
 
-    conn = db.connect()
-    try:
-        from .seed import seed_missing
-
-        for r in seed_missing(conn):  # auto-seed any fund with no data yet
-            print("seed:", r.summary())
-        if args.run_now:
-            for r in run_daily_job(conn):
-                print(f"{r.summary()} [{r.status}]")
-            export_snapshots()
-            return
-    finally:
-        conn.close()
+    store = get_store()
+    for r in seed_missing(store):  # knowledge + intents, and any fund with no data yet
+        print("seed:", r.summary())
+    if args.run_now:
+        for r in run_daily_job(store):
+            print(f"{r.summary()} [{r.status}]")
+        export_snapshots()
+        return
     start_scheduler()
 
 

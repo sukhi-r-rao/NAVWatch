@@ -1,15 +1,13 @@
-"""NAVWatch FastAPI app (frontend spec section 12).
+"""NAVWatch FastAPI app (v2 section 15.1; frontend spec section 12).
 
 Run locally:  uvicorn backend.api:app --reload --port 8000
-It only reads the database and calls the navwatch package; it never writes.
+It reads the ChromaDB vector database (data/chroma) and calls the navwatch package; it never
+writes NAVs. Numbers are read only by exact metadata filters.
 """
 
 from __future__ import annotations
 
 import os
-import sqlite3
-from contextlib import contextmanager
-from typing import Iterator
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -20,7 +18,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from navwatch import config, db, responder, views
+from navwatch import config, responder, views
+from navwatch.vectordb import NAV_RECORDS, RUN_LOG, VectorStore
 
 from . import schemas
 
@@ -78,17 +77,21 @@ async def _unexpected(_: Request, exc: Exception):
     return error_response(500, "server_error", "Something went wrong on the data server. Please try again.")
 
 
-@contextmanager
-def read_db() -> Iterator[sqlite3.Connection]:
-    """Open the database read-only; 503 if it does not exist yet."""
-    path = config.db_path()
-    if not path.exists():
-        raise ApiError(503, "no_data", "No NAV data yet. The database has not been created.")
-    conn = db.connect(path, read_only=True)
-    try:
-        yield conn
-    finally:
-        conn.close()
+_stores: dict[str, VectorStore] = {}
+
+
+def store() -> VectorStore:
+    """The vector database (opened once per process); 503 if it has not been seeded yet."""
+    path = config.chroma_path()
+    if not path.is_dir() or not any(path.iterdir()):
+        raise ApiError(503, "no_data", "No NAV data yet. Run `python -m navwatch.seed` first.")
+    key = str(path)
+    if key not in _stores:
+        _stores[key] = VectorStore(path)
+    s = _stores[key]
+    if s.count(NAV_RECORDS) == 0:
+        raise ApiError(503, "no_data", "No NAV data yet. Run `python -m navwatch.seed` first.")
+    return s
 
 
 def check_fund(code: int) -> None:
@@ -108,8 +111,7 @@ def health():
 
 @app.get("/api/overview", response_model=schemas.Overview)
 def overview(threshold: float = Threshold):
-    with read_db() as conn:
-        return views.overview(conn, threshold)
+    return views.overview(store(), threshold)
 
 
 @app.get("/api/funds/{scheme_code}", response_model=schemas.FundDetail)
@@ -117,31 +119,27 @@ def fund(scheme_code: int, period: int = Query(7), threshold: float = Threshold)
     check_fund(scheme_code)
     if period not in views.PERIODS:
         raise ApiError(422, "invalid_period", "Period must be 1, 7, 14 or 30 days.")
-    with read_db() as conn:
-        return views.fund_detail(conn, scheme_code, period, threshold)
+    return views.fund_detail(store(), scheme_code, period, threshold)
 
 
 @app.get("/api/funds/{scheme_code}/csv")
 def fund_csv(scheme_code: int):
     check_fund(scheme_code)
-    with read_db() as conn:
-        text = responder.fund_csv(db.get_navs(conn, scheme_code))
+    text = responder.fund_csv(store().get_navs(scheme_code))
     return Response(text, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="navwatch_{scheme_code}.csv"'})
 
 
 @app.get("/api/compare", response_model=schemas.Compare)
 def compare(threshold: float = Threshold):
-    with read_db() as conn:
-        return views.compare(conn, threshold)
+    return views.compare(store(), threshold)
 
 
 @app.post("/api/ask", response_model=schemas.AskResponse)
 @limiter.limit("20/minute")
 def ask(request: Request, body: schemas.AskRequest):
     check_fund(body.selected_scheme_code)
-    with read_db() as conn:
-        return views.ask(conn, body.question, body.selected_scheme_code, body.threshold)
+    return views.ask(store(), body.question, body.selected_scheme_code, body.threshold)
 
 
 _snapshot_cache: dict[str, object] = {"key": None, "data": None}
@@ -149,21 +147,20 @@ _snapshot_cache: dict[str, object] = {"key": None, "data": None}
 
 @app.get("/api/snapshot")
 def snapshot():
-    """The landing page's data, built live from the database (same shape as snapshot.json).
+    """The landing page's data, built live from the vector database (same shape as snapshot.json).
 
     The page renders from the bundled file first, then swaps in this if it is newer. Cached
-    until the database file changes, so repeated visits cost nothing.
+    until the database changes, so repeated visits cost nothing.
     """
-    path = config.db_path()
-    key = (str(path), path.stat().st_mtime_ns) if path.exists() else None
-    if key is None or _snapshot_cache["key"] != key:
-        with read_db() as conn:
-            _snapshot_cache["data"] = views.snapshot(conn)
+    s = store()
+    newest = max((r["run_at"] for r in s.run_entries()[:1]), default="")
+    key = (str(s.path), s.count(NAV_RECORDS), s.count(RUN_LOG), newest)  # changes after every update run
+    if _snapshot_cache["key"] != key:
+        _snapshot_cache["data"] = views.snapshot(s)
         _snapshot_cache["key"] = key
     return _snapshot_cache["data"]
 
 
 @app.get("/api/status", response_model=schemas.Status)
 def status():
-    with read_db() as conn:
-        return views.status(conn)
+    return views.status(store())

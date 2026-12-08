@@ -8,7 +8,8 @@ import { DateRangeCaption, Disclaimer } from "./Text";
 
 const TYPE_LABEL: Record<string, string> = {
   change: "Change",
-  latest: "Latest NAV",
+  latest_nav: "Latest NAV",
+  knowledge: "Explanation",
   risk: "Past 30 days",
   compare: "Comparison",
   threshold: "Alert threshold",
@@ -80,7 +81,7 @@ export function AnswerCard({
   /** Extra classes for the inline "Show calculation" section (e.g. hide it where a Working pane shows it). */
   workingClassName?: string;
 }) {
-  const label = TYPE_LABEL[answer.question_type] ?? "Answer";
+  const label = (answer.question_type && TYPE_LABEL[answer.question_type]) || "Answer";
   return (
     <article className="flex flex-col gap-4 rounded-[10px] border border-rule bg-sheet p-6 md:p-8">
       <p className="text-small text-ink-soft">
