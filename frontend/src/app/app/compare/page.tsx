@@ -123,7 +123,7 @@ export default function ComparePage() {
         </div>
 
         {use3d ? (
-          <div className="h-[360px] rounded-[10px] border border-rule bg-sheet lg:h-[460px]">
+          <div className="h-[360px] rounded-[4px] border border-rule bg-sheet lg:h-[460px]">
             <CompareRibbons funds={funds} focus={focus} />
           </div>
         ) : (

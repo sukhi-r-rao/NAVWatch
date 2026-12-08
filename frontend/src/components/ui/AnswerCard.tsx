@@ -84,7 +84,7 @@ export function AnswerCard({
   const label = (answer.question_type && TYPE_LABEL[answer.question_type]) || "Answer";
   const explanation = answer.question_type === "knowledge";
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-rule bg-sheet p-6 md:p-8">
+    <article className="flex flex-col gap-4 rounded-[4px] border border-rule bg-sheet p-6 md:p-8">
       <p className="text-small text-ink-soft">
         {fundName ? `${fundName}, ` : ""}
         {label}
@@ -141,7 +141,7 @@ export function AnswerCard({
             <ChevronRight size={18} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 group-open:rotate-90" />
             Show calculation
           </summary>
-          <div className="mt-3 rounded-[6px] bg-paper p-4">
+          <div className="mt-3 rounded-[3px] bg-paper p-4">
             <Working answer={answer} />
           </div>
         </details>
@@ -166,7 +166,7 @@ export function RefusalSlip({
   stampStyle?: React.CSSProperties;
 }) {
   return (
-    <article className="relative flex flex-col gap-3 rounded-[10px] border border-dashed border-rule bg-paper px-6 pb-6 pt-7">
+    <article className="relative flex flex-col gap-3 rounded-[4px] border border-dashed border-rule bg-paper px-6 pb-6 pt-7">
       <StampMark className="absolute -top-3.5 right-4" style={stampStyle} />
       {question && <p className="pr-32 text-[18px] leading-7 font-bold">{question}</p>}
       <p className="text-body text-ink-soft">{message}</p>
@@ -174,7 +174,7 @@ export function RefusalSlip({
         <button
           type="button"
           onClick={() => onSuggest(suggested)}
-          className="self-start rounded-[6px] border border-rule bg-sheet px-3 py-2 text-left text-small hover:bg-paper"
+          className="self-start rounded-[3px] border border-rule bg-sheet px-3 py-2 text-left text-small hover:bg-paper"
         >
           Try: {suggested}
         </button>

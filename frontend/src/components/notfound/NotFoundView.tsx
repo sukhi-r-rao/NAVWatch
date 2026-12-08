@@ -49,7 +49,7 @@ export function NotFoundView({ code, funds }: { code?: string; funds?: FundLink[
             <ul className="flex flex-wrap justify-center gap-2">
               {funds.map((f) => (
                 <li key={f.scheme_code}>
-                  <Link href={`/app/fund/${f.scheme_code}`} className="inline-flex h-9 items-center gap-2 rounded-full border border-rule bg-sheet px-3 text-small font-medium hover:border-ink-soft">
+                  <Link href={`/app/fund/${f.scheme_code}`} className="inline-flex h-9 items-center gap-2 rounded-[3px] border border-rule bg-sheet px-3 text-small font-medium hover:border-ink-soft">
                     <FundDot colour={f.colour} />
                     {f.short_name}
                   </Link>

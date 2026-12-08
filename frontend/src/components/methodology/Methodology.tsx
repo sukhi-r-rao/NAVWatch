@@ -22,7 +22,7 @@ const SECTIONS = [
 ];
 
 function Formula({ html, tex }: { html?: string; tex?: string }) {
-  return <Tex src={tex ?? ""} html={html} className="my-4 rounded-[6px] bg-sheet px-4 py-3" />;
+  return <Tex src={tex ?? ""} html={html} className="my-4 rounded-[3px] bg-sheet px-4 py-3" />;
 }
 
 /** A worked example built only from the backend's calculation lines (no arithmetic here). */
@@ -269,7 +269,7 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
                     <p className="font-bold">{g.rule}</p>
                     <p className="text-small text-ink-soft">{g.how}</p>
                     {r && (
-                      <p className="mt-1 rounded-[6px] border border-dashed border-rule bg-paper px-3 py-2 text-small">
+                      <p className="mt-1 rounded-[3px] border border-dashed border-rule bg-paper px-3 py-2 text-small">
                         <span className="text-ink-soft">“{r.question}” → </span>
                         {r.blocks[0]?.sentence}
                       </p>

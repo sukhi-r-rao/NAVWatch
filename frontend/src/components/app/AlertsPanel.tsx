@@ -66,7 +66,7 @@ export function AlertsPanel({ alerts, series, updating }: { alerts: Alerts; seri
 
       {view === "table" ? (
         alerts.days.length === 0 ? (
-          <p className="rounded-[10px] border border-dashed border-rule p-6 text-body text-ink-soft">{alerts.empty_message}</p>
+          <p className="rounded-[4px] border border-dashed border-rule p-6 text-body text-ink-soft">{alerts.empty_message}</p>
         ) : (
           <div className="overflow-x-auto border-t-2 border-ink bg-sheet">
             <table className="w-full border-collapse text-small">
@@ -101,7 +101,7 @@ export function AlertsPanel({ alerts, series, updating }: { alerts: Alerts; seri
             role="group"
             aria-label="Daily changes. Use the left and right arrow keys to read each day."
             onKeyDown={onKey}
-            className="relative h-[340px] rounded-[10px] border border-rule bg-sheet lg:h-[400px]"
+            className="relative h-[340px] rounded-[4px] border border-rule bg-sheet lg:h-[400px]"
           >
             {use3d ? (
               <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} />

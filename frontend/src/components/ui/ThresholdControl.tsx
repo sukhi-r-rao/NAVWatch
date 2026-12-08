@@ -58,7 +58,7 @@ export function ThresholdSlider({
 /** Stepper variant for the top bar: "Alert threshold ±1.0%" with −/+ buttons (0.1 steps, 0.1–10.0). */
 export function ThresholdStepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const btn =
-    "inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-[6px] border border-rule bg-sheet text-ink hover:bg-paper transition-colors duration-[120ms] disabled:opacity-40";
+    "inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-[3px] border border-rule bg-sheet text-ink hover:bg-paper transition-colors duration-[120ms] disabled:opacity-40";
   return (
     <div className="inline-flex items-center gap-2 text-small" role="group" aria-label="Alert threshold">
       <span className="text-ink-soft">Alert threshold</span>

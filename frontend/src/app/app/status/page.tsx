@@ -33,7 +33,7 @@ function RunEntry({ run }: { run: Run }) {
         <h3 className="text-body font-bold">{run.run_at_display}</h3>
         <span className="text-small text-ink-soft">{run.run_type}</span>
         {failed && (
-          <span className="rounded-full bg-[color-mix(in_srgb,var(--loss)_10%,transparent)] px-2 text-caption font-medium text-loss">
+          <span className="rounded-[2px] bg-[color-mix(in_srgb,var(--loss)_10%,transparent)] px-2 text-caption font-medium text-loss">
             {run.failed} of {run.funds.length} failed
           </span>
         )}
@@ -72,7 +72,7 @@ export default function StatusPage() {
           Recent runs
         </h2>
         {data.runs.length === 0 ? (
-          <p className="rounded-[10px] border border-dashed border-rule p-6 text-body text-ink-soft">
+          <p className="rounded-[4px] border border-dashed border-rule p-6 text-body text-ink-soft">
             No runs recorded yet. The first scheduled run is tonight at 23:30 IST.
           </p>
         ) : (

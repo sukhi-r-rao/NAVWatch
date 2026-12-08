@@ -1,9 +1,4 @@
-import { useId } from "react";
-
-/**
- * Stamp mark (spec 9.8): rounded rectangle, 2 px stamp stroke, Schibsted Grotesk 700,
- * rotated −6°, with an SVG turbulence filter for a slightly uneven ink edge.
- */
+/** Status label: flat mono caps with a 1 px accent border (replaces the old tilted ink stamp). */
 export function StampMark({
   label = "Not answered",
   className = "",
@@ -13,46 +8,24 @@ export function StampMark({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const id = useId().replace(/:/g, "");
-  const width = label === "Not answered" ? 132 : 140;
   return (
-    <svg
+    <span
       aria-hidden
-      width={width}
-      height={44}
-      viewBox={`0 0 ${width} 44`}
-      className={className}
-      style={{ transform: "rotate(-6deg)", ...style }}
+      className={`text-label inline-flex items-center gap-1.5 rounded-[2px] border border-stamp bg-sheet px-2 py-1 text-stamp ${className}`}
+      style={style}
     >
-      <defs>
-        <filter id={`ink-${id}`} x="-5%" y="-10%" width="110%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" />
-        </filter>
-      </defs>
-      <g filter={`url(#ink-${id})`}>
-        <rect x={3} y={3} width={width - 6} height={38} rx={6} fill="var(--sheet)" stroke="var(--stamp)" strokeWidth={2.5} />
-        <text
-          x={width / 2}
-          y={28}
-          textAnchor="middle"
-          fontSize={16}
-          fontWeight={700}
-          fill="var(--stamp)"
-          style={{ fontFamily: "var(--font-schibsted), sans-serif" }}
-        >
-          {label}
-        </text>
-      </g>
-    </svg>
+      <span className="inline-block size-1.5 rounded-full bg-stamp" />
+      {label}
+    </span>
   );
 }
 
-/** The small wordmark stamp: a 14 px rounded square outline rotated −4°. */
+/** Wordmark mark (dealt: "arc"): a quarter arc over a baseline, in the accent. */
 export function WordmarkStamp({ size = 16 }: { size?: number }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 16 16">
-      <rect x={2} y={2} width={12} height={12} rx={3} fill="none" stroke="var(--stamp)" strokeWidth={2} transform="rotate(-4 8 8)" />
+      <path d="M2 14 A12 12 0 0 1 14 2" fill="none" stroke="var(--stamp)" strokeWidth={2.5} strokeLinecap="square" />
+      <path d="M2 14 H14" stroke="var(--stamp)" strokeWidth={2.5} />
     </svg>
   );
 }

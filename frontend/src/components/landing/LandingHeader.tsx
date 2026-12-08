@@ -53,7 +53,7 @@ export function LandingHeader() {
 
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger asChild>
-            <button type="button" aria-label="Open menu" className="-mr-2 inline-flex size-11 items-center justify-center rounded-[6px] md:hidden">
+            <button type="button" aria-label="Open menu" className="-mr-2 inline-flex size-11 items-center justify-center rounded-[3px] md:hidden">
               <Menu size={20} strokeWidth={1.5} aria-hidden />
             </button>
           </Dialog.Trigger>
@@ -63,7 +63,7 @@ export function LandingHeader() {
               <div className="flex h-12 items-center justify-between">
                 <Dialog.Title className="text-small font-medium text-ink-soft">Menu</Dialog.Title>
                 <Dialog.Close asChild>
-                  <button type="button" aria-label="Close menu" className="-mr-2 inline-flex size-11 items-center justify-center rounded-[6px]">
+                  <button type="button" aria-label="Close menu" className="-mr-2 inline-flex size-11 items-center justify-center rounded-[3px]">
                     <X size={20} strokeWidth={1.5} aria-hidden />
                   </button>
                 </Dialog.Close>

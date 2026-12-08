@@ -252,7 +252,7 @@ export default function ThresholdField({
       ))}
       <div
         ref={tip}
-        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-[6px] bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
+        className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-[3px] bg-ink px-2.5 py-1.5 text-[12px] leading-4 text-sheet shadow-float"
         style={{ visibility: "hidden" }}
       >
         {sel ? dayLabel(sel) : ""}

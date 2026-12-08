@@ -25,14 +25,14 @@ export function AskExamples({ examples, funds }: { examples: AskResponse[]; fund
             <Tabs.Trigger
               key={i}
               value={String(i)}
-              className="min-h-12 rounded-[6px] border border-transparent px-4 py-3 text-left text-body font-medium text-ink-soft transition-colors duration-[120ms] hover:text-ink data-[state=active]:border-rule data-[state=active]:bg-sheet data-[state=active]:text-ink"
+              className="min-h-12 rounded-[3px] border border-transparent px-4 py-3 text-left text-body font-medium text-ink-soft transition-colors duration-[120ms] hover:text-ink data-[state=active]:border-rule data-[state=active]:bg-sheet data-[state=active]:text-ink"
             >
               {e.question}
             </Tabs.Trigger>
           ))}
           <Link
             href="/app/ask"
-            className="mt-4 flex min-h-12 items-center gap-2 rounded-[6px] py-3 border border-rule bg-paper px-4 text-body text-ink-soft hover:border-ink-soft"
+            className="mt-4 flex min-h-12 items-center gap-2 rounded-[3px] py-3 border border-rule bg-paper px-4 text-body text-ink-soft hover:border-ink-soft"
           >
             <Search size={18} strokeWidth={1.5} aria-hidden />
             Ask your own question in the dashboard

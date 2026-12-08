@@ -29,7 +29,7 @@ function ThemeToggle() {
       type="button"
       onClick={() => setTheme(night ? "day" : "night")}
       aria-label={night ? "Switch to Day ledger" : "Switch to Night ledger"}
-      className="inline-flex size-10 items-center justify-center rounded-[6px] text-ink-soft hover:bg-sheet hover:text-ink"
+      className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:bg-sheet hover:text-ink"
     >
       {night ? <Sun size={20} strokeWidth={1.5} aria-hidden /> : <Moon size={20} strokeWidth={1.5} aria-hidden />}
     </button>
@@ -39,16 +39,16 @@ function ThemeToggle() {
 function SettingsMenu() {
   const { theme, setTheme, reduce3d, setReduce3d } = useSettings();
   const item =
-    "flex h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2 text-small outline-none data-[highlighted]:bg-paper";
+    "flex h-9 cursor-pointer items-center gap-2 rounded-[3px] px-2 text-small outline-none data-[highlighted]:bg-paper";
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label="Settings" className="inline-flex size-10 items-center justify-center rounded-[6px] text-ink-soft hover:bg-sheet hover:text-ink">
+        <button type="button" aria-label="Settings" className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:bg-sheet hover:text-ink">
           <Settings2 size={20} strokeWidth={1.5} aria-hidden />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-52 rounded-[10px] border border-rule bg-sheet p-1.5 text-ink shadow-float">
+        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-52 rounded-[4px] border border-rule bg-sheet p-1.5 text-ink shadow-float">
           <DropdownMenu.Label className="px-2 pt-1 pb-1 text-caption text-ink-soft">Theme</DropdownMenu.Label>
           <DropdownMenu.RadioGroup value={theme} onValueChange={(v) => setTheme(v as ThemeChoice)}>
             {(["day", "night", "system"] as const).map((t) => (
@@ -110,13 +110,13 @@ function TopBar() {
           <button
             type="button"
             onClick={openPalette}
-            className="hidden h-9 items-center gap-2 rounded-[6px] border border-rule bg-paper px-3 text-small text-ink-soft hover:border-ink-soft sm:inline-flex"
+            className="hidden h-9 items-center gap-2 rounded-[3px] border border-rule bg-paper px-3 text-small text-ink-soft hover:border-ink-soft sm:inline-flex"
           >
             <Search size={16} strokeWidth={1.5} aria-hidden />
             Ask or jump to…
             <kbd className="ml-3 rounded-[4px] border border-rule px-1 text-caption">⌘K</kbd>
           </button>
-          <button type="button" onClick={openPalette} aria-label="Ask or jump to" className="inline-flex size-10 items-center justify-center rounded-[6px] text-ink-soft hover:text-ink sm:hidden">
+          <button type="button" onClick={openPalette} aria-label="Ask or jump to" className="inline-flex size-10 items-center justify-center rounded-[3px] text-ink-soft hover:text-ink sm:hidden">
             <Search size={20} strokeWidth={1.5} aria-hidden />
           </button>
           <ThemeToggle />
