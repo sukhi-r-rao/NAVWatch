@@ -1,6 +1,7 @@
 # NAVWatch – Daily NAV Tracker
 
-> **Live site:** _added after deployment_ · **API:** _added after deployment_
+> **Live site:** https://navwatch-tracker.vercel.app · **API:** https://navwatch-api.onrender.com
+> (the free API sleeps when idle; its health check is at `/api/health`)
 
 NAVWatch tracks the daily NAV (Net Asset Value, the price of one unit) of 5 HDFC Mutual Fund
 schemes. It keeps a 30-day ledger of the official NAVs, adds each new NAV automatically every
