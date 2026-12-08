@@ -5,7 +5,8 @@
  * One column per trading day; which columns cross comes from `crossed` (the backend's lookup).
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
+import { GripHorizontal } from "lucide-react";
 import { Projector, type ProjectedItem } from "./Projector";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -18,8 +19,8 @@ function readPalette(): Palette {
   return { gain: v("--gain", "#3F6347"), loss: v("--loss", "#98403F"), stamp: v("--stamp", "#B69B72"), rule: v("--rule", "#D8CFC0"), inkSoft: v("--ink-soft", "#57534A") };
 }
 
-/** Threshold plane that springs to its height (stiffness 170, damping 22). */
-function Plane({ target, width, sign, palette, instant }: { target: number; width: number; sign: 1 | -1; palette: Palette; instant: boolean }) {
+/** Dashed threshold line, like a price level on a trading chart. Springs to its height. */
+function Level({ target, width, sign, palette, instant }: { target: number; width: number; sign: 1 | -1; palette: Palette; instant: boolean }) {
   const g = useRef<THREE.Group>(null);
   const s = useRef({ y: target * sign, v: 0 });
   useFrame((_, dt) => {
@@ -36,23 +37,23 @@ function Plane({ target, width, sign, palette, instant }: { target: number; widt
     }
     if (g.current) g.current.position.y = st.y;
   });
-  const edge = useMemo(() => {
-    const w = width / 2, d = 0.4;
-    return new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-w, 0, -d), new THREE.Vector3(w, 0, -d), new THREE.Vector3(w, 0, d), new THREE.Vector3(-w, 0, d), new THREE.Vector3(-w, 0, -d),
-    ]);
-  }, [width]);
   return (
     <group ref={g}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
-        <planeGeometry args={[width, 0.8]} />
-        <meshBasicMaterial color={palette.stamp} transparent opacity={0.12} side={THREE.DoubleSide} depthWrite={false} />
-      </mesh>
-      <lineLoop geometry={edge}>
-        <lineBasicMaterial color={palette.stamp} transparent opacity={0.8} />
-      </lineLoop>
+      <Line points={[[-width / 2, 0, 0], [width / 2, 0, 0]]} color={palette.stamp} lineWidth={1.5} dashed dashSize={0.09} gapSize={0.07} depthTest={false} transparent renderOrder={5} />
     </group>
   );
+}
+
+/** Screen pixels covered by 1% of height, so a drag on a tag moves its line with the pointer. */
+function PxPerPct({ out, x }: { out: React.RefObject<number>; x: number }) {
+  const { camera, size } = useThree();
+  const [a, b] = useMemo(() => [new THREE.Vector3(), new THREE.Vector3()], []);
+  useFrame(() => {
+    a.set(x, 0, 0).project(camera);
+    b.set(x, COL.unitsPerPct, 0).project(camera);
+    out.current = Math.max(1, (Math.abs(b.y - a.y) * size.height) / 2);
+  });
+  return null;
 }
 
 function Column({
@@ -129,7 +130,7 @@ function Fit({ width }: { width: number }) {
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / size.height;
     const vFov = (cam.fov * Math.PI) / 180;
-    const needW = width + 1.2;
+    const needW = width + 2;
     const dist = Math.max(5.5, needW / 2 / (Math.tan(vFov / 2) * aspect));
     const polar = Math.PI / 2 - FIELD_PITCH;
     cam.position.setFromSphericalCoords(dist, polar, FIELD_YAW);
@@ -150,6 +151,8 @@ export default function ThresholdField({
   threshold,
   selected,
   onSelect,
+  onThreshold,
+  max = 5,
   instant = false,
 }: {
   days: FieldDay[];
@@ -157,6 +160,9 @@ export default function ThresholdField({
   threshold: number;
   selected: number;
   onSelect: (i: number) => void;
+  onThreshold: (t: number) => void;
+  /** Upper limit of the slider beside the chart. */
+  max?: number;
   instant?: boolean;
 }) {
   const [palette] = useState(readPalette);
@@ -182,7 +188,14 @@ export default function ThresholdField({
   const tip = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const labelIdx = days.map((_, i) => i).filter((i) => i % 5 === 0);
+  const pxPerPct = useRef(40);
+  const drag = useRef<{ y: number; start: number } | null>(null);
+  const upTag = useRef<HTMLDivElement>(null);
+  const downTag = useRef<HTMLDivElement>(null);
+  const tagX = width / 2 + 0.45;
   const items: ProjectedItem[] = [
+    { el: upTag, at: (v) => v.set(tagX, threshold * COL.unitsPerPct, 0), clamp: true },
+    { el: downTag, at: (v) => v.set(tagX, -threshold * COL.unitsPerPct, 0), clamp: true },
     {
       el: tip,
       at: (v) => (sel ? v.set(colX(selected, n), sel.direction === "down" ? -colHeight(sel) - 0.25 : colHeight(sel) + 0.3, 0) : null),
@@ -223,8 +236,9 @@ export default function ThresholdField({
             onSelect={() => onSelect(i)}
           />
         ))}
-        <Plane target={threshold * COL.unitsPerPct} sign={1} width={width + 0.4} palette={palette} instant={instant} />
-        <Plane target={threshold * COL.unitsPerPct} sign={-1} width={width + 0.4} palette={palette} instant={instant} />
+        <Level target={threshold * COL.unitsPerPct} sign={1} width={width + 0.4} palette={palette} instant={instant} />
+        <Level target={threshold * COL.unitsPerPct} sign={-1} width={width + 0.4} palette={palette} instant={instant} />
+        <PxPerPct out={pxPerPct} x={tagX} />
         <Projector items={items} />
         <OrbitControls
           ref={controls}
@@ -249,6 +263,31 @@ export default function ThresholdField({
         >
           {days[i].date_display.slice(0, 6)}
         </span>
+      ))}
+      {/* Draggable price tags. The slider beside the chart is the keyboard equivalent. */}
+      {([1, -1] as const).map((sign) => (
+        <div
+          key={sign}
+          ref={sign > 0 ? upTag : downTag}
+          title="Drag up or down to change the threshold"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { y: e.clientY, start: threshold };
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            const t = drag.current.start + (sign * (drag.current.y - e.clientY)) / pxPerPct.current;
+            onThreshold(Math.round(Math.min(max, Math.max(0.1, t)) * 10) / 10);
+          }}
+          onPointerUp={() => (drag.current = null)}
+          onPointerCancel={() => (drag.current = null)}
+          className="absolute top-0 left-0 z-10 flex min-h-8 cursor-ns-resize touch-none items-center gap-1 rounded-md bg-stamp px-2 text-[12px] font-semibold whitespace-nowrap text-stamp-ink tabular-nums select-none"
+          style={{ visibility: "hidden" }}
+        >
+          <GripHorizontal size={13} strokeWidth={2} />
+          {sign > 0 ? "+" : "−"}
+          {threshold.toFixed(1)}%
+        </div>
       ))}
       <div
         ref={tip}

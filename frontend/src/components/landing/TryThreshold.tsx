@@ -91,13 +91,13 @@ export function TryThreshold({ funds }: { funds: SnapshotFund[] }) {
           className="relative h-[360px] rounded-2xl border border-rule bg-sheet lg:h-[460px]"
         >
           {mode?.three ? (
-            <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} instant={mode.reduced} />
+            <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} onThreshold={setThreshold} instant={mode.reduced} />
           ) : (
             <ThresholdFieldPoster days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} />
           )}
         </div>
         <p aria-live="polite" className="min-h-5 text-small text-ink-soft">
-          {sel ? dayLabel(sel) : mode?.three ? "Click a day, or focus the field and use the arrow keys. Drag to turn it; double-click to reset." : "Click a day to read it."}
+          {sel ? dayLabel(sel) : mode?.three ? "Drag a dotted line's tag to change the threshold. Click a day to read it; double-click to reset the view." : "Click a day to read it."}
         </p>
 
         {/* The same days as text (spec 6.4). sr-only sits on a wrapper: a <table> can't shrink below its

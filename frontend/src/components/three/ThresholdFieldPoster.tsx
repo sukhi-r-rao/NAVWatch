@@ -19,7 +19,7 @@ export function ThresholdFieldPoster({
   selected: number;
   onSelect?: (i: number) => void;
 }) {
-  const W = 720, H = 400, padX = 24, mid = H / 2;
+  const W = 720, H = 400, padX = 48, mid = H / 2;
   const crossed = new Set(crossedDates);
   const n = Math.max(days.length, 1);
   const step = (W - 2 * padX) / n;
@@ -34,8 +34,12 @@ export function ThresholdFieldPoster({
       <line x1={padX} x2={W - padX} y1={mid} y2={mid} stroke="var(--rule)" strokeWidth={1} />
       {[-1, 1].map((s) => (
         <g key={s} style={{ transform: `translateY(${-s * ty}px)`, transition: "transform 320ms cubic-bezier(0.2,0,0,1)" }}>
-          <rect x={padX} y={mid - 6} width={W - 2 * padX} height={12} fill="var(--stamp)" opacity={0.12} />
-          <line x1={padX} x2={W - padX} y1={mid} y2={mid} stroke="var(--stamp)" strokeOpacity={0.8} strokeWidth={1} />
+          <line x1={padX} x2={W - padX} y1={mid} y2={mid} stroke="var(--stamp)" strokeWidth={1.5} strokeDasharray="6 5" />
+          <rect x={W - padX + 2} y={mid - 10} width={44} height={20} rx={4} fill="var(--stamp)" />
+          <text x={W - padX + 24} y={mid + 4} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--stamp-ink)">
+            {s > 0 ? "+" : "−"}
+            {threshold.toFixed(1)}%
+          </text>
         </g>
       ))}
       {days.map((d, i) => {

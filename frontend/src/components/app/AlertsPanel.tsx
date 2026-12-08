@@ -104,7 +104,7 @@ export function AlertsPanel({ alerts, series, updating }: { alerts: Alerts; seri
             className="relative h-[340px] rounded-2xl border border-rule bg-sheet lg:h-[400px]"
           >
             {use3d ? (
-              <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} />
+              <ThresholdField days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} onThreshold={setThreshold} max={10} />
             ) : (
               <ThresholdFieldPoster days={days} crossedDates={crossedDates} threshold={threshold} selected={selected} onSelect={setSelected} />
             )}

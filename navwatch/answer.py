@@ -118,11 +118,19 @@ def select(question: str, selected_code: int, store: VectorStore, embed: QueryEm
         # "What is a growth option?": a definition question whose nearest examples are knowledge
         # questions, with a knowledge paragraph above the 0.40 knowledge threshold.
         intent, best = qp.KNOWLEDGE, kb[0].similarity
+    ranking = qp.ranking_question(question)
+    if ranking:
+        intent = ranking
     if intent in REFUSAL_INTENTS:
         return qp.ParsedQuery(intent, similarity=best)
 
-    funds, explicit = choose_funds(store, question, vector, selected_code)
-    parsed = qp.ParsedQuery(intent, qp.in_fund_order(funds), fund_explicit=explicit, similarity=best)
+    if ranking:  # every fund (or the two or more named), never just the one selected in the UI
+        named = qp.find_alias_funds(question)
+        funds, explicit = (named if len(named) > 1 else list(config.SCHEME_CODES)), True
+    else:
+        funds, explicit = choose_funds(store, question, vector, selected_code)
+    parsed = qp.ParsedQuery(intent, qp.in_fund_order(funds), fund_explicit=explicit, similarity=best,
+                            ranking=bool(ranking))
     if intent == qp.COMPARE and len(parsed.scheme_codes) < 2:
         parsed.scheme_codes = list(config.SCHEME_CODES)
     if intent in (qp.CHANGE, qp.COMPARE):

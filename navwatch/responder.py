@@ -271,6 +271,9 @@ def compare_text(codes: Sequence[int], navs: Mapping[int, Sequence[Record]], n: 
 # --------------------------------------------------------------------------- entry point
 
 
+NO_RANKING_NOTE = "NAVWatch doesn't rank funds, so here are their figures side by side."
+
+
 REFUSALS = {
     qp.EMPTY: guardrails.EMPTY_INPUT,
     qp.PREDICTION: guardrails.PREDICTION_REFUSAL,
@@ -317,6 +320,9 @@ def build_reply(parsed: qp.ParsedQuery, navs: Mapping[int, Sequence[Record]], si
             text_blocks.append(TextBlock(code, text))
             if block:
                 blocks.append(block)
+    if parsed.ranking:
+        texts.insert(0, NO_RANKING_NOTE)
+        text_blocks.insert(0, TextBlock(None, NO_RANKING_NOTE))
     body = "\n\n".join(texts)
     return Reply(guardrails.finalise_reply(body), parsed.kind, list(codes), tables, blocks, parsed.source,
                  text_blocks)

@@ -112,3 +112,31 @@ def test_definition_question_pattern():
     assert qp.is_definition_question("Explain volatility") and qp.is_definition_question("Define NAV")
     assert not qp.is_definition_question("How did mid cap do this week?")
     assert not qp.is_definition_question("Which days crossed 2%?")
+
+
+@pytest.mark.parametrize("question,kind,period", [
+    ("Which fund moved the most this week?", qp.COMPARE, 7),
+    ("Which fund moved the most?", qp.COMPARE, 7),
+    ("Which of these funds fell the most this month?", qp.COMPARE, 30),
+    ("Which fund is the most volatile?", qp.RISK, 30),
+    ("Which fund moved more than 2%?", qp.THRESHOLD, None),
+])
+def test_which_fund_questions_cover_every_fund(fixture_store, question, kind, period):
+    p = answer.select(question, MID, fixture_store)
+    assert (p.kind, p.scheme_codes, p.period_days, p.ranking) == (kind, ALL, period, True)
+
+
+def test_which_fund_answer_does_not_rank(fixture_store):
+    reply = answer.answer("Which fund moved the most this week?", MID, store=fixture_store)
+    assert "doesn't rank funds" in reply.text
+    names = ["HDFC Defence", "HDFC Flexi Cap", "HDFC Mid Cap", "HDFC Short Term", "HDFC Small Cap"]
+    assert [reply.text.index(n) for n in names] == sorted(reply.text.index(n) for n in names)
+
+
+@pytest.mark.parametrize("question,kind", [
+    ("Which fund will gain the most?", qp.PREDICTION),
+    ("Which fund moved the most, should I buy it?", qp.ADVICE),
+    ("Which is the best fund to buy?", qp.ADVICE),
+])
+def test_which_fund_questions_keep_the_refusals(fixture_store, question, kind):
+    assert answer.select(question, MID, fixture_store).kind == kind

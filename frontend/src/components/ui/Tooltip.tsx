@@ -1,7 +1,7 @@
 "use client";
 
 import * as RT from "@radix-ui/react-tooltip";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 /** Tooltip (spec 9.12): ink background, sheet text, 12 px, 6 px radius, 300 ms hover delay. */
 export function TooltipProvider({ children }: { children: ReactNode }) {
@@ -9,9 +9,19 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
 }
 
 export function Tooltip({ content, children }: { content: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
-    <RT.Root>
-      <RT.Trigger asChild>{children}</RT.Trigger>
+    <RT.Root open={open} onOpenChange={setOpen}>
+      {/* A click or tap shows it too: touch screens have no hover, and Radix would otherwise close it. */}
+      <RT.Trigger
+        asChild
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(true);
+        }}
+      >
+        {children}
+      </RT.Trigger>
       <RT.Portal>
         <RT.Content
           sideOffset={6}

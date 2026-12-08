@@ -35,6 +35,7 @@ class ParsedQuery:
     source: str = "embedding"          # how the question type was chosen
     fund_explicit: bool = False        # fund named or found by similarity (not the UI default)
     similarity: float | None = None    # best intent similarity, for diagnostics
+    ranking: bool = False              # "which fund ... most?": answered side by side, never ranked
 
 
 # --------------------------------------------------------------------------- funds (step 4 a, b)
@@ -101,6 +102,33 @@ def is_definition_question(text: str) -> bool:
 def in_fund_order(codes) -> list[int]:
     wanted = set(codes)
     return [c for c in config.SCHEME_CODES if c in wanted]
+
+
+_WHICH_FUND = re.compile(r"\bwhich\s+(?:of\s+(?:the|these|my)\s+)?(?:hdfc\s+)?(?:funds?|one)\b")
+_RISK_MEASURES = re.compile(r"\b(?:volatile|volatility|drawdown)\b")
+_MOVEMENT = re.compile(
+    r"\b(?:move[sd]?|change[sd]?|rose|rise[sn]?|gain(?:s|ed)?|fell|fall(?:s|en)?|drop(?:s|ped)?"
+    r"|lost|lose[sr]?|gr[eo]wn?|went\s+(?:up|down)|returns?|perform(?:s|ed)?)\b")
+
+
+def ranking_question(text: str) -> str | None:
+    """"Which fund moved the most?" asks about every fund, not the one selected in the UI.
+
+    Returns the question type to answer with, or None if this is not such a question. NAVWatch
+    never ranks funds, so the caller shows all of them side by side in the fixed order."""
+    t = normalise(text)
+    if not _WHICH_FUND.search(t):
+        return None
+    about_risk = bool(_RISK_MEASURES.search(t))
+    if not about_risk and not _MOVEMENT.search(t):
+        return None
+    if contains_any(t, ["will", "would", "could"]):
+        return PREDICTION
+    if contains_any(t, ["should"]):
+        return ADVICE
+    if about_risk:
+        return RISK
+    return THRESHOLD if find_threshold(t) is not None else COMPARE
 
 
 # --------------------------------------------------------------------------- period (step 5)

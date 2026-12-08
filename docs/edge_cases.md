@@ -59,6 +59,7 @@ Test data in examples is the spec's section 17 dataset unless a real date is giv
 | Only "HDFC" named | Not an alias (all five funds are HDFC): the UI fund is used. | `config.py`, `questions.py`; `test_answer.py` |
 | Alias inside another word ("debtor") | Not matched: whole-word, case-insensitive matching only. | `questions.find_alias_funds`; `test_answer.py` |
 | Several funds named, or "all funds" | All of them, always in the fixed fund order, never ranked. | `questions.py`, `responder.py`; `test_guardrails.py` |
+| "Which fund moved the most?" (also fell, most volatile, moved more than x%) | All funds side by side with a note that NAVWatch doesn't rank funds. "Will" and "should" versions are still refused. | `questions.py`, `answer.py`; `test_answer.py` |
 | Compare with one fund named | All five funds are compared. | `answer.select` |
 | Generic question close to several fund pages | Not assigned to a fund unless one page is ≥ 0.05 closer than the rest; the UI fund is used. | `answer.fund_from_knowledge` |
 | Fund name sways the question type | Fund names are masked to "it" before choosing the intent. | `questions.mask_funds`; `test_api.py` |
