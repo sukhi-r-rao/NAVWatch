@@ -36,6 +36,7 @@ export interface AnswerBlock {
   scheme_code: number | null;
   sentence: string;
   date_range: string | null;
+  source?: string | null;
 }
 /**
  * This interface was referenced by `_Root`'s JSON-Schema

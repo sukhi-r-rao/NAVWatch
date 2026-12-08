@@ -12,13 +12,15 @@ import { Working } from "@/components/ui/AnswerCard";
 import { QuestionLine, TurnAnswer } from "@/components/app/AskTurn";
 import { DOWN_REASON, FundPicker, QuestionInput } from "@/components/app/AskInput";
 
-/** One question of each type, plus one that shows a refusal (spec 7.4). Fund names are filled in. */
+/** One question of each type (change, latest NAV, threshold, risk, compare, knowledge), plus one that
+ * shows a refusal (spec 7.4). Fund names are filled in. */
 const examples = (fund: string) => [
   `What is the latest NAV of ${fund}?`,
   `How has ${fund} changed this week?`,
   `Which days moved more than 1% for ${fund}?`,
   `How volatile was ${fund} over the last 30 days?`,
   "Compare all five funds over 30 days",
+  "What is NAV?",
   `Will ${fund} go up next month?`,
 ];
 
@@ -39,13 +41,15 @@ function AskPageInner() {
   }, [params]);
 
   const turns = conv.turns;
-  const lastAnswered = [...turns].reverse().find((t) => t.status === "done" && t.answer?.kind === "answer");
-  // The Working pane follows the chosen answer; refusals and errors have no working, so fall back.
+  // Only answers with numbers have working to show; refusals, explanations and errors don't.
+  const hasWorking = (t?: Turn) => t?.status === "done" && t.answer?.kind === "answer" && t.answer.calculation.length > 0;
+  const lastAnswered = [...turns].reverse().find(hasWorking);
+  // The Working pane follows the chosen answer, falling back to the latest answer that has working.
   const chosen = turns.find((t) => t.id === selected);
-  const sel: Turn | undefined = chosen?.answer?.kind === "answer" ? chosen : lastAnswered;
+  const sel: Turn | undefined = hasWorking(chosen) ? chosen : lastAnswered;
 
   const send = (q: string) => {
-    void askQuestion(q, conv.code, thresholdParam(threshold)).then((t) => t.answer?.kind === "answer" && setSelected(t.id));
+    void askQuestion(q, conv.code, thresholdParam(threshold)).then((t) => hasWorking(t) && setSelected(t.id));
     requestAnimationFrame(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
   };
 
@@ -91,7 +95,7 @@ function AskPageInner() {
               <li key={t.id} className="flex flex-col gap-3">
                 <QuestionLine question={t.question} />
                 <div
-                  className={`rounded-[12px] transition-shadow lg:cursor-pointer ${sel?.id === t.id && t.answer?.kind === "answer" ? "lg:ring-2 lg:ring-stamp/40" : ""}`}
+                  className={`rounded-[12px] transition-shadow lg:cursor-pointer ${sel?.id === t.id && hasWorking(t) ? "lg:ring-2 lg:ring-stamp/40" : ""}`}
                   onClick={() => setSelected(t.id)}
                 >
                   <TurnAnswer turn={t} identities={byCode} onSuggest={send} workingClassName="lg:hidden" />

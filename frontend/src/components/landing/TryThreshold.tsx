@@ -100,8 +100,10 @@ export function TryThreshold({ funds }: { funds: SnapshotFund[] }) {
           {sel ? dayLabel(sel) : mode?.three ? "Click a day, or focus the field and use the arrow keys. Drag to turn it; double-click to reset." : "Click a day to read it."}
         </p>
 
-        {/* The same days as text (spec 6.4) */}
-        <table className="sr-only">
+        {/* The same days as text (spec 6.4). sr-only sits on a wrapper: a <table> can't shrink below its
+            contents, so on the table itself it stayed ~500 px wide and made phones scroll sideways. */}
+        <div className="sr-only">
+        <table>
           <caption>
             Daily changes for {fund.short_name}, {fund.date_range}
           </caption>
@@ -124,6 +126,7 @@ export function TryThreshold({ funds }: { funds: SnapshotFund[] }) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </section>
   );

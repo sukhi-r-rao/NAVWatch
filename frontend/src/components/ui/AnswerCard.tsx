@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import type { AskResponse } from "@/lib/api-types";
 import { StampMark } from "./StampMark";
 import { Tex } from "./Tex";
@@ -82,18 +82,32 @@ export function AnswerCard({
   workingClassName?: string;
 }) {
   const label = (answer.question_type && TYPE_LABEL[answer.question_type]) || "Answer";
+  const explanation = answer.question_type === "knowledge";
   return (
     <article className="flex flex-col gap-4 rounded-[10px] border border-rule bg-sheet p-6 md:p-8">
       <p className="text-small text-ink-soft">
         {fundName ? `${fundName}, ` : ""}
         {label}
       </p>
-      {answer.blocks.map((b, i) => (
-        <div key={i} className="flex flex-col gap-1">
-          <p className="whitespace-pre-line text-[18px] leading-7 font-medium">{b.sentence}</p>
-          <DateRangeCaption range={b.date_range} />
-        </div>
-      ))}
+      {answer.blocks.map((b, i) =>
+        explanation ? (
+          // Knowledge answers are a paragraph of explanation, not a figure: body text, with its source.
+          <div key={i} className="flex flex-col gap-2">
+            <p className="max-w-[68ch] whitespace-pre-line text-body">{b.sentence}</p>
+            {b.source && (
+              <p className="inline-flex items-center gap-1.5 text-caption text-ink-soft">
+                <BookOpen size={14} strokeWidth={1.5} aria-hidden />
+                Source: {b.source}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div key={i} className="flex flex-col gap-1">
+            <p className="whitespace-pre-line text-[18px] leading-7 font-medium">{b.sentence}</p>
+            <DateRangeCaption range={b.date_range} />
+          </div>
+        ),
+      )}
       {answer.tables.map((t, i) => (
         <div key={i} className="overflow-x-auto">
           <table className="w-full border-collapse text-small">

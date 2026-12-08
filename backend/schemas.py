@@ -197,6 +197,7 @@ class AnswerBlock(BaseModel):
     scheme_code: Optional[int]
     sentence: str
     date_range: Optional[str]
+    source: Optional[str] = None   # knowledge answers: the file the text came from, e.g. "glossary.md"
 
 
 class CalcTable(BaseModel):

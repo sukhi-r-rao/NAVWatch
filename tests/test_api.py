@@ -103,7 +103,9 @@ def test_ask_latest_nav_and_knowledge(client):
     assert latest["question_type"] == "latest_nav" and latest["scheme_codes"] == [119016]
     know = client.post("/api/ask", json={"question": "What is NAV?", "selected_scheme_code": 118989}).json()
     assert know["question_type"] == "knowledge" and know["calculation"] == []
-    assert "Source: glossary.md" in know["blocks"][0]["sentence"]
+    assert know["blocks"][0]["source"] == "glossary.md" and "Source:" not in know["blocks"][0]["sentence"]
+    assert know["blocks"][0]["sentence"].startswith("NAV (Net Asset Value) is the price of one unit")
+    assert latest["blocks"][0]["source"] is None
 
 
 def test_ask_prediction_is_refused(client):

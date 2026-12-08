@@ -394,11 +394,13 @@ def compare(store: VectorStore, threshold) -> dict:
 
 
 def _block_out(block: responder.TextBlock) -> dict:
-    """Split a text block into its sentence(s) and date range."""
+    """Split a text block into its sentence(s), date range and (for knowledge answers) source file."""
     lines = block.text.split("\n")
     rng = next((ln[len("Date range: "):] for ln in lines if ln.startswith("Date range: ")), None)
-    sentence = "\n".join(ln for ln in lines if not ln.startswith("Date range: "))
-    return {"scheme_code": block.scheme_code, "sentence": ui(sentence), "date_range": rng}
+    source = next((ln[len("Source: "):] for ln in lines if ln.startswith("Source: ")), None)
+    kept = [ln for ln in lines if not ln.startswith(("Date range: ", "Source: "))]
+    sentence = "\n".join(kept).strip()
+    return {"scheme_code": block.scheme_code, "sentence": ui(sentence), "date_range": rng, "source": source}
 
 
 def ask_out(reply: responder.Reply, question: str) -> dict:

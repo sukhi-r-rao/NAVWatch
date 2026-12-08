@@ -119,20 +119,19 @@ function Toc() {
 }
 
 const GUARDRAILS: { code: string; rule: string; how: string; refusal?: string }[] = [
-  { code: "G1", rule: "Every change is calculated in code.", how: "Exact decimal arithmetic on the saved NAVs; answers are built from fixed sentence templates." },
+  { code: "G1", rule: "Every change is calculated in code.", how: "NAVs are read by exact fund-and-date filters and calculated with exact decimals; answers are built from fixed sentence templates. No AI ever produces a number." },
   { code: "G2", rule: "Every figure shows its date range.", how: "An answer with a NAV or percentage and no date range is rejected before it is shown." },
-  { code: "G3", rule: "It never predicts.", how: "Questions about the future are refused first. There is no forecasting, trend-line or moving-average code.", refusal: "prediction" },
-  { code: "G4", rule: "Every answer carries the disclaimer.", how: `“${DISCLAIMER}” is added to every reply.` },
-  { code: "G5", rule: "It declines questions it can't answer.", how: "Anything that isn't about these five funds' NAVs gets a polite refusal.", refusal: "off_topic" },
-  { code: "G6", rule: "Every number can be explained.", how: "Each numeric answer has a “Show calculation” section with the entries, the formula and the day-by-day table." },
-  { code: "G7", rule: "AI never touches the numbers.", how: "The optional AI only labels what a question is about. It never sees NAV data and its text is never shown." },
+  { code: "G3", rule: "It never predicts.", how: "Questions about the future are refused by word rules before anything else runs. There is no forecasting, trend-line or moving-average code.", refusal: "prediction" },
+  { code: "G4", rule: "Every answer carries the disclaimer.", how: `“${DISCLAIMER}” is added to every reply, refusals included, and to every page.` },
+  { code: "G5", rule: "It declines questions it can't answer.", how: "A question that isn't close in meaning to any question NAVWatch can answer gets a polite refusal.", refusal: "off_topic" },
+  { code: "G6", rule: "It gives no advice and never ranks funds.", how: "Buy, sell and hold questions are refused by word rules. Comparisons always list the funds in the same fixed order.", refusal: "advice" },
+  { code: "G7", rule: "Every number can be explained.", how: "Each numeric answer has a “Show calculation” section with the entries used, the formula with real values and the day-by-day table." },
 ];
 
 export function Methodology({ initial, formulas }: { initial: Snapshot; formulas: Record<FormulaKey, string> }) {
   const s = useLiveSnapshot(initial);
   const ex = (t: string) => s.examples.find((e) => e.question_type === t);
   const refusal = (t: string) => s.refusals.find((r) => r.refusal_type === t);
-  const advice = refusal("advice");
 
   return (
     <div className="page-grid grid gap-12 pt-10 pb-24 lg:grid-cols-[220px_minmax(0,1fr)] lg:pt-16">
@@ -181,6 +180,15 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
           <p>
             Each run fetches all five funds and saves every NAV dated after the last saved entry, so a run that was missed or failed is filled in by the next one.
             Dates already in the ledger are never saved twice. Every run, including failures, is recorded on the Status page.
+          </p>
+          <p>
+            Each new NAV goes through five steps: it is <strong>loaded</strong> from MFapi.in, <strong>cleaned</strong> (valid date, a positive number, no
+            duplicates), turned into a short entry (a <strong>chunk</strong>) such as “HDFC Mid Cap NAV on 04 Dec 2026 was ₹231.5950”, given an{" "}
+            <strong>embedding</strong> (a list of numbers that captures what the entry means) and <strong>stored</strong> in a vector database.
+          </p>
+          <p>
+            A vector database finds entries that are similar, but NAVs must be exact. So every entry also keeps its NAV as exact text, and every calculation
+            reads the entries it needs by fund and date – never by similarity. Similarity is used only to understand questions and to find explanations.
           </p>
         </Section>
 
@@ -232,14 +240,22 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
 
         <Section id="questions" n={6} title="How questions are understood">
           <p>
-            A rule-based parser reads each question for a fund name, a period (up to 30 days), a threshold and the kind of question: latest NAV, change over a
-            period, days over a threshold, past risk, or a comparison. If no fund is named, the fund you have selected is used.
+            First, word rules catch empty questions and anything about the future or about buying and selling, and refuse them. These checks run before
+            anything else.
           </p>
           <p>
-            An optional AI mode can help with unusual wording. It may only return those same labels, which are checked before use. It never sees NAV data, its
-            text is never shown to you, and the prediction and advice checks always run before it.
+            Then the question is turned into an embedding and compared with example questions of each kind: latest NAV, change over a period, days over a
+            threshold, past risk, a comparison, or an explanation. The closest kind wins. A question that isn&apos;t close to any of them is politely declined.
           </p>
-          <p>The answer itself is always written by the same code and templates, whichever way the question was read.</p>
+          <p>
+            The fund comes from its name in the question (“mid cap”, “defence”, “debt”), from “all funds”, or from the fund you have selected. The period
+            (“this week”, “last 10 days”, up to 30) and any threshold (“2%”) are read from the words of the question.
+          </p>
+          <p>
+            Explanation questions such as “What is NAV?” are answered with the closest paragraph from NAVWatch&apos;s own notes, with its source. Every other
+            answer is written by the same code and fixed templates from exact calculations – the embedding model only helps decide what was asked and never
+            sees or produces a number.
+          </p>
         </Section>
 
         <Section id="wont" n={7} title="What NAVWatch won't do">
@@ -263,11 +279,6 @@ export function Methodology({ initial, formulas }: { initial: Snapshot; formulas
               );
             })}
           </ol>
-          {advice && (
-            <p className="text-small text-ink-soft">
-              Advice is refused the same way: “{advice.question}” → {advice.blocks[0]?.sentence}
-            </p>
-          )}
         </Section>
 
         <Section id="disclaimer" n={8} title="Disclaimer">

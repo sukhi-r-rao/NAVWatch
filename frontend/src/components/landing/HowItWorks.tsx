@@ -21,8 +21,8 @@ const STEPS = [
   {
     time: "23:31",
     at: 3.4 / 12,
-    title: "A new row is written.",
-    body: "Only dates the ledger doesn't already have are saved, so nothing is ever counted twice.",
+    title: "The new NAVs are saved.",
+    body: "Each one is checked, stored as an exact entry, and indexed so questions can find it. Dates already saved are skipped.",
   },
   {
     time: "09:00",
