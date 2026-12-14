@@ -244,7 +244,7 @@ export default function StatusPage() {
 
   return (
     <div className="page-grid flex flex-col gap-5 pt-6 lg:pt-8">
-      <header className="obsidian card rise flex flex-col items-start gap-4 overflow-hidden p-6 sm:flex-row sm:items-center lg:p-8">
+      <header className="card rise flex flex-col items-start gap-4 overflow-hidden p-6 sm:flex-row sm:items-center lg:p-8">
         <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-[#1b1a18] ${health.tone}`}>
           <health.Icon size={28} strokeWidth={2.25} aria-hidden />
         </span>

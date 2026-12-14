@@ -30,15 +30,15 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   color-scheme: light;
 }
-/* The app's dark theme. */
+/* The dark choice: the same design on obsidian, on every page. */
 [data-theme="night"] {
-  --paper: #1B1A18;
-  --sheet: #242320;
-  --surface: #312F2B;
+  --paper: #141311;
+  --sheet: #1C1B18;
+  --surface: #292722;
   --ink: #F5F1E9;
   --ink-soft: #B9B3A8;
-  --rule: #3C3A34;
-  --rule-faint: #31302B;
+  --rule: #39362F;
+  --rule-faint: #28261F;
   --stamp: #C9AE84;
   --stamp-ink: #242320;
   --accent: #B69B72;
@@ -47,19 +47,21 @@
   --gain: #95BC9C;
   --loss: #E49696;
   --warn: #E0BC7E;
+  --fund-151750: #7EA2CF; --fund-118955: #62AD9D; --fund-118989: #D2954A;
+  --fund-119016: #ADA79C; --fund-130503: #CB7692;
   --success: #6B8F71; --retry: #D4A85F; --error: #C96B6B; --neutral: #A8A49E;
   --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 /* A strong obsidian block inside either theme (sidebar, ticker, closing panel). */
 .obsidian {
-  --paper: #1B1A18;
-  --sheet: #242320;
-  --surface: #312F2B;
+  --paper: #141311;
+  --sheet: #1C1B18;
+  --surface: #292722;
   --ink: #F5F1E9;
   --ink-soft: #B9B3A8;
-  --rule: #3C3A34;
-  --rule-faint: #31302B;
+  --rule: #39362F;
+  --rule-faint: #28261F;
   --stamp: #C9AE84;
   --stamp-ink: #242320;
   --accent: #B69B72;

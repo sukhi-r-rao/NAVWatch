@@ -82,7 +82,7 @@ function SideBar() {
   const { data } = useStatus();
   const f = data?.freshness;
   return (
-    <aside className="obsidian fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-rule bg-sheet px-4 py-5 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-rule bg-sheet px-4 py-5 lg:flex">
       <div className="px-2">
         <Wordmark />
       </div>

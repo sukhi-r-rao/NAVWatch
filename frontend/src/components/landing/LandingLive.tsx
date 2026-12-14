@@ -1,50 +1,47 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Snapshot } from "@/lib/snapshot";
 import { useLiveSnapshot } from "@/lib/useLiveSnapshot";
-import { Reveal } from "@/components/fx/Reveal";
-import { Hero } from "./Hero";
-import { Ticker } from "./Ticker";
-import { Features } from "./Features";
-import { HowItWorks } from "./HowItWorks";
-import { TryThreshold } from "./TryThreshold";
 import { AskExamples } from "./AskExamples";
-import { FiveFunds } from "./FiveFunds";
-import { TonightsEntries } from "./TonightsEntries";
-import { WontDo } from "./WontDo";
 import { Closing } from "./Closing";
+import { Features } from "./Features";
+import { FiveFunds } from "./FiveFunds";
+import { Numbers } from "./Numbers";
+import { HowItWorks } from "./HowItWorks";
+import { TonightsEntries } from "./TonightsEntries";
+import { TryThreshold } from "./TryThreshold";
+import { WontDo } from "./WontDo";
+import { Flight } from "./flight/Flight";
 
-/**
- * The landing page renders straight away from the snapshot bundled at build time, then asks the
- * live API for today's data and swaps it in if it is newer.
- */
+const Stand = ({ children }: { children: ReactNode }) => <div className="stand">{children}</div>;
+
 export function LandingLive({ initial }: { initial: Snapshot }) {
   const data = useLiveSnapshot(initial);
-
   return (
     <>
       <main id="main">
-        <Hero snapshot={data} />
-        <Ticker funds={data.funds} />
+        <Flight snapshot={data} />
+        <Numbers snapshot={data} />
         <Features snapshot={data} />
         <HowItWorks />
-        <Reveal>
+        <Stand>
           <TryThreshold funds={data.funds} />
-        </Reveal>
-        <Reveal>
+        </Stand>
+        <Stand>
           <div className="page-grid pb-16">
             <TonightsEntries funds={data.funds} play dateRange={data.funds[0]?.change_30?.date_range ?? null} />
           </div>
-        </Reveal>
-        <Reveal>
+        </Stand>
+        <Stand>
           <FiveFunds snapshot={data} />
-        </Reveal>
-        <Reveal>
+        </Stand>
+        <Stand>
           <AskExamples examples={data.examples} funds={data.funds} />
-        </Reveal>
-        <Reveal>
+        </Stand>
+        <Stand>
           <WontDo refusals={data.refusals} />
-        </Reveal>
+        </Stand>
       </main>
       <Closing snapshot={data} />
     </>

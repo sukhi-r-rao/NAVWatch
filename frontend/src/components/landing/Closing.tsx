@@ -9,7 +9,7 @@ export function Closing({ snapshot }: { snapshot: Snapshot }) {
   return (
     <>
       <section aria-label="Open the dashboard" className="page-grid py-12 lg:py-20">
-        <div className="obsidian card aurora flex flex-col items-center gap-6 overflow-hidden px-6 py-16 text-center lg:py-24">
+        <div className="card aurora flex flex-col items-center gap-6 overflow-hidden px-6 py-16 text-center lg:py-24">
           <p className="text-hero max-w-[18ch]">
             Tonight&apos;s entries land by <span className="text-gradient">23:30 IST.</span>
           </p>

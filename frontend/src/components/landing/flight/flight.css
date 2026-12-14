@@ -1,0 +1,23 @@
+.flight-title { font-family: var(--font-playfair), Georgia, serif; font-weight: 500; font-size: clamp(42px, min(7.4vw, 11.5svh), 112px); line-height: 1.02; letter-spacing: -0.03em; }
+.flight-big { font-family: var(--font-playfair), Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.8vw, 56px); line-height: 1.1; letter-spacing: -0.02em; }
+.flight-shine { background: linear-gradient(100deg, var(--stamp) 20%, var(--accent) 40%, var(--stamp) 60%, var(--stamp)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; animation: shine 5s ease-in-out 1.6s infinite alternate; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.flight-stage { background: radial-gradient(75% 55% at 50% 78%, rgba(182, 155, 114, 0.26), transparent 70%), var(--paper); }
+.flight-glow { position: absolute; width: 55vw; height: 55vw; border-radius: 999px; filter: blur(90px); opacity: 0.2; pointer-events: none; animation: drift 14s ease-in-out infinite alternate; }
+.flight-glow-a { top: -25vw; left: -15vw; background: #44796e; }
+.flight-glow-b { top: -20vw; right: -18vw; background: #b69b72; animation-delay: -7s; }
+@keyframes drift { to { transform: translate(8vw, 6vw) scale(1.15); } }
+.flight-glass { background: color-mix(in srgb, var(--sheet) 72%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); backdrop-filter: blur(14px); box-shadow: 0 30px 60px -34px rgba(36, 35, 32, 0.45); }
+.flight-spark { stroke-dasharray: 1; animation: spark 1.6s ease 1.8s both; }
+@keyframes spark { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.flight-cta { box-shadow: 0 0 0 0 rgba(182, 155, 114, 0.6); animation: halo 2.6s ease-out 2s infinite; }
+@keyframes halo { 0% { box-shadow: 0 0 0 0 rgba(182, 155, 114, 0.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(182, 155, 114, 0); } }
+/* Sections stand up out of the page as they arrive. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stand { animation: stand linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; transform-origin: 50% 100%; }
+    @keyframes stand { from { opacity: 0.2; transform: perspective(1400px) rotateX(18deg) translateY(60px) scale(0.94); } to { opacity: 1; transform: none; } }
+  }
+}
+/* Keeps the headline and buttons clear of the chart behind them. */
+.flight-veil { background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 90%, transparent) 0%, color-mix(in srgb, var(--paper) 72%, transparent) 48%, transparent 68%); }

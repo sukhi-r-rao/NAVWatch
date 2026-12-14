@@ -48,11 +48,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const resolvedTheme = theme === "system" ? (systemDark ? "night" : "day") : theme;
 
-  // The app owns the theme only while it is mounted; the landing page is always warm ivory.
+  // One choice for the whole site, so it stays when you leave the app.
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
   }, [resolvedTheme]);
-  useEffect(() => () => void delete document.documentElement.dataset.theme, []);
 
   const setTheme = useCallback((t: ThemeChoice) => {
     setThemeState(t);

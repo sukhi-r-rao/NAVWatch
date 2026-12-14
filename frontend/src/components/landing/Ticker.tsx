@@ -29,7 +29,7 @@ export function Ticker({ funds }: { funds: SnapshotFund[] }) {
     </ul>
   );
   return (
-    <section aria-label="Latest NAVs" className="obsidian relative border-y border-rule bg-sheet">
+    <section aria-label="Latest NAVs" className="relative border-y border-rule bg-sheet">
       <div className="marquee-wrap overflow-hidden" data-paused={paused}>
         <div className="marquee">
           {row(false)}

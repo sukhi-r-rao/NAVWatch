@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/MotionProvider";
+import { CardGlow } from "@/components/fx/CardGlow";
+import { THEME_BOOT_SCRIPT } from "@/lib/settings";
 
 /* From the owner's design board: Playfair Display for headings, Inter for body text and UI. */
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
@@ -30,7 +32,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-IN" className={`${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <body>
+        {/* Apply the saved Light / Dark choice before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <MotionProvider>{children}</MotionProvider>
+        <CardGlow />
       </body>
     </html>
   );

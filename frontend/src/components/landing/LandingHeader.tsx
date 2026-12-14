@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -19,6 +19,23 @@ export function Wordmark() {
       <WordmarkStamp size={32} />
       NAVWatch
     </Link>
+  );
+}
+
+/** Light or dark for the whole site; the dashboard reads the same saved choice. */
+function ThemeButton() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "night"), []);
+  const flip = () => {
+    const next = dark ? "day" : "night";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("navwatch-theme", next);
+    setDark(!dark);
+  };
+  return (
+    <button type="button" onClick={flip} aria-label={dark ? "Switch to light" : "Switch to dark"} className="inline-flex size-11 items-center justify-center rounded-lg text-ink-soft hover:text-ink">
+      {dark ? <Sun size={20} strokeWidth={1.5} aria-hidden /> : <Moon size={20} strokeWidth={1.5} aria-hidden />}
+    </button>
   );
 }
 
@@ -48,8 +65,13 @@ export function LandingHeader() {
               {l.label}
             </a>
           ))}
+          <ThemeButton />
           <ButtonLink href="/app">Open the dashboard</ButtonLink>
         </nav>
+
+        <div className="ml-auto md:hidden">
+          <ThemeButton />
+        </div>
 
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger asChild>

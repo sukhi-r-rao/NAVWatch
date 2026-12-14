@@ -58,7 +58,6 @@
 
 html { background: var(--paper); scrollbar-gutter: stable; } /* no sideways jump when a page grows a scrollbar */
 body {
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: normal;
@@ -130,7 +129,7 @@ p { text-wrap: pretty; }
 }
 
 /* ---------------------------------------------------------------- fintech surfaces and motion */
-@utility card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 55%, var(--sheet)), var(--sheet)); border: 1px solid var(--rule); border-radius: 16px; }
+@utility card { background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 1%, transparent) 60%), var(--sheet); border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent); border-radius: 18px; box-shadow: var(--shadow-float); }
 @utility card-hover { transition: transform 200ms var(--ease-standard), border-color 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard);
   &:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--stamp) 55%, var(--rule)); box-shadow: var(--shadow-float); } }
 @utility text-gradient { background: linear-gradient(100deg, var(--stamp), color-mix(in srgb, var(--glow-2) 72%, var(--stamp))); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -154,3 +153,23 @@ p { text-wrap: pretty; }
 .reveal[data-hidden="true"] { opacity: 0; transform: translateY(24px); }
 .reveal { transition: opacity 600ms var(--ease-standard), transform 600ms var(--ease-standard); transition-delay: var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) { .marquee, .float-y, .rise, .live-dot { animation: none !important; } .reveal[data-hidden="true"] { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- one design for every page */
+/* Soft teal and champagne light with a faint ledger grid behind everything. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(50% 45% at 8% 0%, color-mix(in srgb, #44796e 22%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 100% 8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 50% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+/* Every card lights up where the pointer is. */
+@media (hover: hover) {
+  .card:hover { background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 1%, transparent) 60%); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+/* One heading voice: light serif, large, the same on the landing page and in the dashboard. */
+h1.text-page-title { font-weight: 500; }
+main .text-section { font-weight: 500; font-size: clamp(30px, 4vw, 52px); line-height: 1.12; letter-spacing: -0.025em; }
+.numeral { font-family: var(--font-playfair), Georgia, serif; font-size: clamp(56px, 7.5vw, 110px); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: lining-nums;
+  background: linear-gradient(180deg, var(--ink), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* On the light design cards are clean paper-white, not tinted grey. */
+:where(:root:not([data-theme="night"])) .card { background-image: linear-gradient(160deg, #fffdf9, #fbf8f2); }
