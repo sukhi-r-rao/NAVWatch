@@ -1,11 +1,12 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowUp, Check, ChevronDown } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { Identity } from "@/lib/api-types";
 import { MAX_QUESTION } from "@/lib/ask";
 import { FundDot } from "@/components/ui/FundChip";
+import { useVoiceInput } from "@/lib/voice";
 
 export const DOWN_REASON = "Couldn't reach the data server. Questions are unavailable until it's back.";
 
@@ -75,9 +76,13 @@ export function QuestionInput({
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [text]);
 
+  // Speech fills the box; the question is only sent when the user presses Ask, so a misheard word can be fixed.
+  const voice = useVoiceInput((heard) => setText(heard.slice(0, MAX_QUESTION)));
+
   const send = (e?: FormEvent) => {
     e?.preventDefault();
     if (disabled || !text.trim()) return;
+    voice.stop();
     onSend(text);
     setText("");
   };
@@ -113,11 +118,29 @@ export function QuestionInput({
             {text.length}/{MAX_QUESTION}
           </span>
         )}
+        {voice.error && (
+          <span role="status" className="text-caption text-ink-soft">
+            {voice.error}
+          </span>
+        )}
+        {voice.supported && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={voice.listening ? voice.stop : voice.start}
+            aria-label={voice.listening ? "Stop listening" : "Speak your question"}
+            aria-pressed={voice.listening}
+            title={voice.listening ? "Stop listening" : "Speak your question"}
+            className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-10 cursor-pointer items-center justify-center rounded-full border disabled:cursor-default disabled:opacity-40 ${voice.listening ? "animate-pulse border-loss text-loss" : "border-rule text-ink-soft hover:text-ink"}`}
+          >
+            {voice.listening ? <Square size={16} strokeWidth={2} aria-hidden /> : <Mic size={18} strokeWidth={1.75} aria-hidden />}
+          </button>
+        )}
         <button
           type="submit"
           disabled={disabled || !text.trim()}
           aria-label="Ask"
-          className={`${text.length > 250 ? "" : "ml-auto"} inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-ink disabled:cursor-default disabled:opacity-40`}
+          className={`${text.length > 250 || voice.supported ? "" : "ml-auto"} inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-ink disabled:cursor-default disabled:opacity-40`}
         >
           <ArrowUp size={18} strokeWidth={1.75} aria-hidden />
         </button>
