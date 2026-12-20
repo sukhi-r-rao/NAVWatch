@@ -111,6 +111,8 @@ def select(question: str, selected_code: int, store: VectorStore, embed: QueryEm
     kb = store.search(KNOWLEDGE, vector, 1)
     if qp.asks_about_holdings(question):
         intent = qp.KNOWLEDGE
+    elif qp.asks_to_compare_funds(question):
+        intent = qp.COMPARE
     elif kb and kb[0].similarity >= KNOWLEDGE_INTENT_SIMILARITY and kb[0].similarity > best:
         intent, best = qp.KNOWLEDGE, kb[0].similarity
     elif (intent == qp.OFF_TOPIC and qp.is_definition_question(question) and kb

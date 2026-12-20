@@ -17,6 +17,7 @@ EXPECTED = [
     ("What is the latest NAV of the short term fund?", qp.LATEST, [SHORT], None, None),
     ("How volatile is the mid cap fund?", qp.RISK, [MID], 30, None),
     ("Compare all funds this month", qp.COMPARE, ALL, 30, None),
+    ("compare the 5 hdfc mutual funds", qp.COMPARE, ALL, 7, None),
     ("What is NAV?", qp.KNOWLEDGE, None, None, None),
     ("NAV change in the last 90 days", qp.PERIOD_TOO_LONG, [], None, None),
     ("Days flexi cap moved more than 15 percent", qp.BAD_THRESHOLD, [], None, None),

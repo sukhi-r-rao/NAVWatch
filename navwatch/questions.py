@@ -99,6 +99,15 @@ def is_definition_question(text: str) -> bool:
     return bool(_DEFINITION.search(normalise(text)))
 
 
+_COMPARE_FUNDS = re.compile(r"^(?:(?:please|can you|could you)\s+)*compare\b.*\bfunds\b")
+
+
+def asks_to_compare_funds(text: str) -> bool:
+    """"Compare the 5 HDFC mutual funds": a NAV comparison, even though the wording is also close to
+    the funds' descriptions."""
+    return bool(_COMPARE_FUNDS.search(normalise(text)))
+
+
 def in_fund_order(codes) -> list[int]:
     wanted = set(codes)
     return [c for c in config.SCHEME_CODES if c in wanted]
