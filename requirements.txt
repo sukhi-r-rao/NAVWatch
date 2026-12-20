@@ -4,6 +4,7 @@ requests>=2.31
 pandas>=2.1
 chromadb>=0.5          # vector database; also ships all-MiniLM-L6-v2 as an ONNX model (no PyTorch)
 onnxruntime>=1.17      # runs the embedding model
+tokenizers>=0.20,<1    # 1.0 removed enable_truncation, which navwatch/embedder.py uses
 numpy>=1.26
 apscheduler>=3.10,<4
 python-dotenv>=1.0
