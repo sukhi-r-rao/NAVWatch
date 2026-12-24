@@ -108,6 +108,25 @@ def asks_to_compare_funds(text: str) -> bool:
     return bool(_COMPARE_FUNDS.search(normalise(text)))
 
 
+_MOVED_OVER_PERIOD = re.compile(
+    r"\b(?:over|in|for|during|last|past)\s+(?:the\s+)?(?:(?:last|past)\s+)?(?:\d+|two)\s+(?:days?|weeks?)\b")
+_ASKS_FOR_DAYS = re.compile(
+    r"\b(?:which|what|how\s+many|any)\s+(?:days?|dates?|times)\b"
+    r"|\bdays?\s+(?:where|when|that|which|with|on\s+which)\b"
+    r"|^(?:(?:show|list|give)\s+(?:me\s+)?)?(?:the\s+)?days\b"
+    r"|\b(?:threshold|alert|cross(?:ed|es)?|more\s+than|at\s+least|above|big|large)\b")
+
+
+def asks_for_change_over_period(text: str) -> bool:
+    """"Mid cap change over 10 days": how much the NAV changed, not which days moved sharply.
+
+    The wording is close to the threshold examples, so this is only used to correct a threshold
+    choice: a movement word and a period, with no percentage and nothing asking for days."""
+    t = normalise(text)
+    return bool(_MOVED_OVER_PERIOD.search(t) and _MOVEMENT.search(t)
+                and find_threshold(t) is None and not _ASKS_FOR_DAYS.search(t))
+
+
 def in_fund_order(codes) -> list[int]:
     wanted = set(codes)
     return [c for c in config.SCHEME_CODES if c in wanted]

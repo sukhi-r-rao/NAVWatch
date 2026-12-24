@@ -141,3 +141,24 @@ def test_which_fund_answer_does_not_rank(fixture_store):
 ])
 def test_which_fund_questions_keep_the_refusals(fixture_store, question, kind):
     assert answer.select(question, MID, fixture_store).kind == kind
+
+
+@pytest.mark.parametrize("question,period", [
+    ("Mid cap change over 10 days", 10),
+    ("How much did the defence fund move over the past two weeks?", 14),
+    ("By what percent did HDFC Defence change in 5 days?", 5),
+])
+def test_change_over_a_period_is_not_read_as_a_threshold_question(fixture_store, question, period):
+    p = answer.select(question, MID, fixture_store)
+    assert (p.kind, p.period_days) == (qp.CHANGE, period)
+
+
+@pytest.mark.parametrize("question", [
+    "Which days had a change over 10 days?",
+    "Show days the NAV moved in the last 10 days",
+    "Did any day cross my alert threshold in the last 10 days?",
+    "Big moves over 10 days",
+    "Change of more than 1% over 10 days",
+])
+def test_questions_about_days_are_not_treated_as_a_plain_change(question):
+    assert not qp.asks_for_change_over_period(question)

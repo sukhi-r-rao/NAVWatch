@@ -120,6 +120,8 @@ def select(question: str, selected_code: int, store: VectorStore, embed: QueryEm
         # "What is a growth option?": a definition question whose nearest examples are knowledge
         # questions, with a knowledge paragraph above the 0.40 knowledge threshold.
         intent, best = qp.KNOWLEDGE, kb[0].similarity
+    if intent == qp.THRESHOLD and qp.asks_for_change_over_period(question):
+        intent = qp.CHANGE
     ranking = qp.ranking_question(question)
     if ranking:
         intent = ranking
